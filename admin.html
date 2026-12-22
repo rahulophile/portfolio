@@ -614,14 +614,13 @@
     <section id="authSection" class="auth-wrap">
         <div id="loginCard" class="card">
             <h1>Admin Sign In</h1>
-            <p class="subtitle">Protected blog management console for rahulophile.in</p>
 
             <div id="loginAlert" class="alert"></div>
 
             <form id="loginForm">
                 <div class="field">
                     <label for="loginEmail">Admin Email</label>
-                    <input id="loginEmail" type="email" class="input" required autocomplete="username" placeholder="rahultime2018@gmail.com" />
+                    <input id="loginEmail" type="email" class="input" required autocomplete="username" />
                 </div>
                 <div class="field">
                     <label for="loginPassword">Password</label>
@@ -635,11 +634,6 @@
 
             <div class="auth-links">
                 <button id="openForgotBtn" type="button" class="link-btn">Forgot password?</button>
-                <span id="loginLimitHint">Max 5 attempts / 15 min</span>
-            </div>
-
-            <div class="security-note">
-                Secured with scrypt hashing, HMAC-SHA256 HttpOnly cookies, CSRF tokens, and sliding-window rate limiting.
             </div>
         </div>
 
@@ -652,7 +646,7 @@
             <form id="forgotForm">
                 <div class="field">
                     <label for="forgotEmail">Admin Email</label>
-                    <input id="forgotEmail" type="email" class="input" required placeholder="rahultime2018@gmail.com" />
+                    <input id="forgotEmail" type="email" class="input" required />
                 </div>
                 <button id="forgotSubmit" type="submit" class="btn btn-accent" style="width: 100%;">Send 6-Digit Reset Code</button>
             </form>
