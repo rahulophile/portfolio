@@ -55,6 +55,23 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://rahulophile.in/about</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://rahulophile.in/assets/img/DP.webp</image:loc>
+      <image:caption>Rahul Raj (Rahulophile) - Full Stack MERN Developer and Data Science Enthusiast</image:caption>
+      <image:title>About Rahul Raj (Rahulophile)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://rahulophile.in/contact</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://rahulophile.in/privacy-policy</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
