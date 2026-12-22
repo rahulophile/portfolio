@@ -133,7 +133,25 @@
             transition: background-color 0.12s ease, opacity 0.12s ease;
         }
 
-        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn .btn-spinner {
+            width: 13px;
+            height: 13px;
+            border: 1.75px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            animation: btnSpin 0.65s linear infinite;
+        }
+        .btn-sm .btn-spinner {
+            width: 11px;
+            height: 11px;
+            border-width: 1.5px;
+        }
+        @keyframes btnSpin {
+            to { transform: rotate(360deg); }
+        }
         .btn-primary { background: var(--fg); color: var(--bg); }
         .btn-primary:hover:not(:disabled) { opacity: 0.9; }
         .btn-accent { background: var(--accent); color: var(--surface); }
@@ -970,6 +988,22 @@
                 await loadPosts();
             }
 
+            function setBtnLoading(btn, loading) {
+                if (!btn) return;
+                if (loading) {
+                    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    const label = btn.textContent.trim();
+                    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>' + (label ? '<span>' + label + '</span>' : '');
+                } else {
+                    btn.disabled = false;
+                    if (btn.dataset.origHtml !== undefined) {
+                        btn.innerHTML = btn.dataset.origHtml;
+                        delete btn.dataset.origHtml;
+                    }
+                }
+            }
+
             document.getElementById('loginForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
                 hideAlert(loginAlert);
@@ -977,18 +1011,18 @@
                 const email = document.getElementById('loginEmail').value.trim();
                 const password = document.getElementById('loginPassword').value;
 
-                btn.disabled = true;
+                setBtnLoading(btn, true);
                 const res = await api('/api/admin/login', {
                     method: 'POST',
                     body: JSON.stringify({ email, password }),
                 });
 
+                setBtnLoading(btn, false);
                 if (res.status === 429) {
                     startRateLimitCountdown(loginAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
                     return;
                 }
 
-                btn.disabled = false;
                 if (!res.ok) {
                     showAlert(loginAlert, 'error', res.data.error || 'Login failed.');
                     return;
@@ -1009,18 +1043,18 @@
                 const btn = document.getElementById('forgotSubmit');
                 const email = document.getElementById('forgotEmail').value.trim();
 
-                btn.disabled = true;
+                setBtnLoading(btn, true);
                 const res = await api('/api/admin/forgot-password', {
                     method: 'POST',
                     body: JSON.stringify({ email }),
                 });
 
+                setBtnLoading(btn, false);
                 if (res.status === 429) {
                     startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
                     return;
                 }
 
-                btn.disabled = false;
                 if (!res.ok) {
                     showAlert(forgotAlert, 'error', res.data.error || 'Failed to send reset code.');
                     return;
@@ -1038,18 +1072,18 @@
                 const otp = document.getElementById('resetOtp').value.trim();
                 const newPassword = document.getElementById('resetNewPassword').value;
 
-                btn.disabled = true;
+                setBtnLoading(btn, true);
                 const res = await api('/api/admin/reset-password', {
                     method: 'POST',
                     body: JSON.stringify({ email, otp, newPassword }),
                 });
 
+                setBtnLoading(btn, false);
                 if (res.status === 429) {
                     startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
                     return;
                 }
 
-                btn.disabled = false;
                 if (!res.ok) {
                     showAlert(forgotAlert, 'error', res.data.error || 'Reset failed.');
                     return;
@@ -1063,9 +1097,14 @@
             });
 
             logoutBtn.addEventListener('click', async function () {
-                await api('/api/admin/logout', { method: 'POST' });
-                csrfToken = '';
-                showAuth();
+                setBtnLoading(logoutBtn, true);
+                try {
+                    await api('/api/admin/logout', { method: 'POST' });
+                } finally {
+                    setBtnLoading(logoutBtn, false);
+                    csrfToken = '';
+                    showAuth();
+                }
             });
 
             const postImageInput = document.getElementById('postImage');
@@ -1190,11 +1229,16 @@
                     toggleBtn.className = 'btn btn-outline btn-sm';
                     toggleBtn.textContent = post.published !== false ? 'Move to Draft' : 'Publish';
                     toggleBtn.onclick = async function () {
-                        const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), {
-                            method: 'PUT',
-                            body: JSON.stringify({ published: post.published === false }),
-                        });
-                        if (res.ok) await loadPosts();
+                        setBtnLoading(toggleBtn, true);
+                        try {
+                            const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), {
+                                method: 'PUT',
+                                body: JSON.stringify({ published: post.published === false }),
+                            });
+                            if (res.ok) await loadPosts();
+                        } finally {
+                            setBtnLoading(toggleBtn, false);
+                        }
                     };
 
                     const delBtn = document.createElement('button');
@@ -1203,8 +1247,13 @@
                     delBtn.textContent = 'Delete';
                     delBtn.onclick = async function () {
                         if (!confirm('Delete "' + post.title + '"?')) return;
-                        const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), { method: 'DELETE' });
-                        if (res.ok) await loadPosts();
+                        setBtnLoading(delBtn, true);
+                        try {
+                            const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), { method: 'DELETE' });
+                            if (res.ok) await loadPosts();
+                        } finally {
+                            setBtnLoading(delBtn, false);
+                        }
                     };
 
                     actions.appendChild(editBtn);
@@ -1450,10 +1499,17 @@
                     published: document.getElementById('postPublished').checked,
                 };
 
+                const submitBtn = document.getElementById('postSubmit');
                 const url = editingId ? ('/api/admin/posts/' + encodeURIComponent(editingId)) : '/api/admin/posts';
                 const method = editingId ? 'PUT' : 'POST';
 
-                const res = await api(url, { method, body: JSON.stringify(payload) });
+                setBtnLoading(submitBtn, true);
+                let res;
+                try {
+                    res = await api(url, { method, body: JSON.stringify(payload) });
+                } finally {
+                    setBtnLoading(submitBtn, false);
+                }
                 if (!res.ok) {
                     showAlert(postAlert, 'error', res.data.error || 'Failed to save post.');
                     return;
