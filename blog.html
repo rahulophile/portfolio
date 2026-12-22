@@ -746,12 +746,20 @@
                 gap: 8px;
             }
 
-            #blog .page-content ul {
-                list-style: disc;
+            #blog .page-content ul,
+            #blog .page-content ul li {
+                list-style-type: disc;
             }
 
-            #blog .page-content ol {
-                list-style: decimal;
+            #blog .page-content ol,
+            #blog .page-content ol li {
+                list-style-type: decimal;
+            }
+
+            #blog .page-content ul li,
+            #blog .page-content ol li {
+                display: list-item;
+                list-style-position: outside;
             }
 
             #blog .page-content li::marker {
