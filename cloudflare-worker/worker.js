@@ -728,7 +728,7 @@ async function handleRequest(req, env) {
                 return jsonResp(req, env, 400, { error: 'Image must be 5MB or smaller.' });
             }
 
-            const baseUrl = supaBaseUrl(env);
+            const baseUrl = env.SUPABASE_URL.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
             const bucket = 'blog-images';
             const bucketCheck = await fetch(`${baseUrl}/storage/v1/bucket/${bucket}`, {
                 headers: {
