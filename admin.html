@@ -848,6 +848,7 @@
     <script>
         (function () {
             let csrfToken = '';
+            let sessionToken = sessionStorage.getItem('rahul_admin_session') || '';
             let postsCache = [];
             let countdownTimer = null;
 
@@ -935,6 +936,9 @@
 
             async function api(url, options = {}) {
                 const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+                if (sessionToken) {
+                    headers['Authorization'] = 'Bearer ' + sessionToken;
+                }
                 if (csrfToken && options.method && options.method !== 'GET') {
                     headers['X-CSRF-Token'] = csrfToken;
                 }
@@ -958,6 +962,8 @@
             }
 
             function showAuth() {
+                sessionToken = '';
+                sessionStorage.removeItem('rahul_admin_session');
                 authSection.classList.remove('hidden');
                 dashSection.classList.remove('active');
                 logoutBtn.classList.add('hidden');
@@ -995,6 +1001,10 @@
                 }
 
                 csrfToken = res.data.csrfToken;
+                sessionToken = res.data.sessionToken || '';
+                if (sessionToken) {
+                    sessionStorage.setItem('rahul_admin_session', sessionToken);
+                }
                 document.getElementById('loginPassword').value = '';
                 enterDashboard();
             });

@@ -216,7 +216,7 @@ function corsHeaders(req, env) {
         'Access-Control-Allow-Origin': allowOrigin,
         'Access-Control-Allow-Credentials': 'true',
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-CSRF-Token',
+        'Access-Control-Allow-Headers': 'Content-Type, X-CSRF-Token, Authorization',
         Vary: 'Origin',
     };
 }
@@ -309,8 +309,11 @@ function dbRowToPost(r) {
 }
 
 async function requireSession(req, env, admin, checkCsrf = false) {
+    const authHeader = req.headers.get('Authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     const cookies = parseCookies(req);
-    const session = await verifySession(cookies.rahul_admin_sid, admin.session_secret);
+    const rawToken = bearerToken || cookies.rahul_admin_sid;
+    const session = await verifySession(rawToken, admin.session_secret);
     if (!session) return null;
     if (checkCsrf) {
         const provided = req.headers.get('X-CSRF-Token') || '';
@@ -418,7 +421,7 @@ async function handleRequest(req, env) {
                 req,
                 env,
                 200,
-                { authenticated: true, email: admin.email, csrfToken },
+                { authenticated: true, email: admin.email, csrfToken, sessionToken: token },
                 { 'Set-Cookie': `rahul_admin_sid=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=7200` }
             );
         }
