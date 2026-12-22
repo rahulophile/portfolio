@@ -724,6 +724,19 @@
                 color: var(--color-fg);
             }
 
+            #blog .page-content strong,
+            #blog .page-content b {
+                font-weight: 800 !important;
+                color: var(--color-fg);
+            }
+
+            #blog .page-content p:empty,
+            #blog .page-content div:empty,
+            #blog .page-content img + p:has(> br:only-child),
+            #blog .page-content img + div:has(> br:only-child) {
+                display: none;
+            }
+
             #blog .page-content ul,
             #blog .page-content ol {
                 padding-left: 22px;
