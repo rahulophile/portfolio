@@ -490,6 +490,40 @@ async function handleRequest(req, env) {
             });
         }
 
+        // POST /api/admin/verify-reset-otp (Rate-limited: 5 / 15 min, max 3 OTP tries)
+        if (req.method === 'POST' && pathname === '/api/admin/verify-reset-otp') {
+            const ipKey = `verify-otp:ip:${ip}`;
+            const ipCheck = await checkRateLimit(env, ipKey, 5, 15 * 60 * 1000);
+            if (!ipCheck.allowed) {
+                return jsonResp(req, env, 429, { error: `Too many verification attempts. Try again in ${ipCheck.retryAfterSeconds}s.`, retryAfterSeconds: ipCheck.retryAfterSeconds }, { 'Retry-After': String(ipCheck.retryAfterSeconds) });
+            }
+
+            const body = await req.json().catch(() => ({}));
+            const email = String(body.email || '').trim().toLowerCase();
+            const otp = String(body.otp || '').trim();
+
+            await recordRateLimit(env, ipKey, 15 * 60 * 1000);
+
+            const resetRes = await supa(env, `password_resets?email=eq.${encodeURIComponent(email)}&used=eq.false&order=created_at.desc&limit=1`);
+            const resetRow = Array.isArray(resetRes.data) && resetRes.data[0];
+
+            if (!resetRow || email !== admin.email || Date.now() > Number(resetRow.expires_at)) {
+                return jsonResp(req, env, 400, { error: 'Invalid or expired reset code.' });
+            }
+
+            const candidateHash = await sha256(resetRow.salt + ':' + otp);
+            if (!timingSafeEqualStr(candidateHash, resetRow.otp_hash)) {
+                const tries = (resetRow.attempts || 0) + 1;
+                await supa(env, `password_resets?id=eq.${resetRow.id}`, {
+                    method: 'PATCH',
+                    body: tries >= 3 ? { attempts: tries, used: true } : { attempts: tries },
+                });
+                return jsonResp(req, env, 400, { error: 'Invalid or expired reset code.' });
+            }
+
+            return jsonResp(req, env, 200, { ok: true, message: 'Code verified.' });
+        }
+
         // POST /api/admin/reset-password (Rate-limited: 5 / 15 min, max 3 OTP tries)
         if (req.method === 'POST' && pathname === '/api/admin/reset-password') {
             const ipKey = `reset:ip:${ip}`;

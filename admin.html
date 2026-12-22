@@ -227,6 +227,27 @@
 
         .password-row .input { padding-right: 54px; }
 
+        .otp-boxes {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+        .otp-box {
+            width: 100%;
+            height: 40px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--fg);
+            outline: none;
+        }
+        .otp-box:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
         .toggle-pw {
             position: absolute;
             right: 6px;
@@ -657,7 +678,6 @@
 
         <div id="forgotCard" class="card hidden">
             <h2>Reset Admin Password</h2>
-            <p class="subtitle">Rate-limited recovery (max 3 requests per 30 minutes).</p>
 
             <div id="forgotAlert" class="alert"></div>
 
@@ -669,24 +689,44 @@
                 <button id="forgotSubmit" type="submit" class="btn btn-accent" style="width: 100%;">Send 6-Digit Reset Code</button>
             </form>
 
-            <form id="resetForm" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+            <form id="otpVerifyForm" class="hidden">
                 <div class="field">
-                    <label for="resetOtp">6-Digit Reset Code (10 min expiry)</label>
-                    <input id="resetOtp" type="text" class="input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" />
+                    <label>Enter 6-Digit Reset Code</label>
+                    <div id="otpBoxes" class="otp-boxes">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 1" />
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 2" />
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 3" />
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 4" />
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 5" />
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" autocomplete="off" aria-label="Digit 6" />
+                    </div>
                 </div>
+                <button id="verifyOtpSubmit" type="submit" class="btn btn-primary" style="width: 100%;">Verify</button>
+                <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+                    <button id="resendOtpBtn" type="button" class="link-btn" disabled>Resend OTP (60s)</button>
+                </div>
+            </form>
+
+            <form id="resetForm" class="hidden">
                 <div class="field">
-                    <label for="resetNewPassword">New Password (10+ chars, upper, lower, number, symbol)</label>
+                    <label for="resetNewPassword">New Password</label>
                     <div class="password-row">
                         <input id="resetNewPassword" type="password" class="input" required autocomplete="new-password" />
                         <button type="button" class="toggle-pw" data-toggle="resetNewPassword">Show</button>
                     </div>
                 </div>
-                <button id="resetSubmit" type="submit" class="btn btn-primary" style="width: 100%;">Verify Code &amp; Update Password</button>
+                <div class="field">
+                    <label for="resetConfirmPassword">Confirm New Password</label>
+                    <div class="password-row">
+                        <input id="resetConfirmPassword" type="password" class="input" required autocomplete="new-password" />
+                        <button type="button" class="toggle-pw" data-toggle="resetConfirmPassword">Show</button>
+                    </div>
+                </div>
+                <button id="resetSubmit" type="submit" class="btn btn-primary" style="width: 100%;">Update Password</button>
             </form>
 
             <div class="auth-links">
                 <button id="backToLoginBtn" type="button" class="link-btn">← Back to Sign In</button>
-                <span>Max 3 OTP tries</span>
             </div>
         </div>
     </section>
@@ -929,15 +969,41 @@
                 });
             });
 
+            let verifiedOtp = '';
+            let resendTimer = null;
+            const forgotFormEl = document.getElementById('forgotForm');
+            const otpVerifyFormEl = document.getElementById('otpVerifyForm');
+            const resetFormEl = document.getElementById('resetForm');
+            const resendOtpBtn = document.getElementById('resendOtpBtn');
+            const otpInputs = Array.from(document.querySelectorAll('#otpBoxes .otp-box'));
+
+            function clearOtpBoxes() {
+                otpInputs.forEach(function (box) { box.value = ''; });
+            }
+
+            function resetForgotFlow() {
+                if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+                verifiedOtp = '';
+                clearOtpBoxes();
+                forgotFormEl.classList.remove('hidden');
+                otpVerifyFormEl.classList.add('hidden');
+                resetFormEl.classList.add('hidden');
+                resetFormEl.reset();
+                resendOtpBtn.disabled = true;
+                resendOtpBtn.textContent = 'Resend OTP (60s)';
+            }
+
             document.getElementById('openForgotBtn').addEventListener('click', function () {
                 hideAlert(loginAlert);
                 hideAlert(forgotAlert);
+                resetForgotFlow();
                 loginCard.classList.add('hidden');
                 forgotCard.classList.remove('hidden');
             });
 
             document.getElementById('backToLoginBtn').addEventListener('click', function () {
                 hideAlert(forgotAlert);
+                resetForgotFlow();
                 forgotCard.classList.add('hidden');
                 loginCard.classList.remove('hidden');
             });
@@ -1037,19 +1103,63 @@
                 enterDashboard();
             });
 
-            document.getElementById('forgotForm').addEventListener('submit', async function (e) {
-                e.preventDefault();
-                hideAlert(forgotAlert);
-                const btn = document.getElementById('forgotSubmit');
-                const email = document.getElementById('forgotEmail').value.trim();
+            function startResendCooldown(seconds) {
+                if (resendTimer) clearInterval(resendTimer);
+                let left = seconds;
+                resendOtpBtn.disabled = true;
+                resendOtpBtn.textContent = 'Resend OTP (' + left + 's)';
+                resendTimer = setInterval(function () {
+                    left--;
+                    if (left <= 0) {
+                        clearInterval(resendTimer);
+                        resendTimer = null;
+                        resendOtpBtn.disabled = false;
+                        resendOtpBtn.textContent = 'Resend OTP';
+                    } else {
+                        resendOtpBtn.textContent = 'Resend OTP (' + left + 's)';
+                    }
+                }, 1000);
+            }
 
+            otpInputs.forEach(function (box, idx) {
+                box.addEventListener('paste', function (e) { e.preventDefault(); });
+                box.addEventListener('drop', function (e) { e.preventDefault(); });
+                box.addEventListener('input', function () {
+                    const digit = box.value.replace(/\D/g, '').slice(-1);
+                    box.value = digit;
+                    if (digit && idx < otpInputs.length - 1) {
+                        otpInputs[idx + 1].focus();
+                    }
+                });
+                box.addEventListener('keydown', function (e) {
+                    if (e.key === 'Backspace' && !box.value && idx > 0) {
+                        otpInputs[idx - 1].value = '';
+                        otpInputs[idx - 1].focus();
+                    } else if (e.key === 'ArrowLeft' && idx > 0) {
+                        otpInputs[idx - 1].focus();
+                    } else if (e.key === 'ArrowRight' && idx < otpInputs.length - 1) {
+                        otpInputs[idx + 1].focus();
+                    }
+                });
+            });
+
+            async function requestResetOtp(btn) {
+                const email = document.getElementById('forgotEmail').value.trim();
                 setBtnLoading(btn, true);
                 const res = await api('/api/admin/forgot-password', {
                     method: 'POST',
                     body: JSON.stringify({ email }),
                 });
-
                 setBtnLoading(btn, false);
+                return res;
+            }
+
+            forgotFormEl.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(forgotAlert);
+                const btn = document.getElementById('forgotSubmit');
+                const res = await requestResetOtp(btn);
+
                 if (res.status === 429) {
                     startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
                     return;
@@ -1061,21 +1171,90 @@
                 }
 
                 showAlert(forgotAlert, 'success', res.data.message);
-                document.getElementById('resetForm').classList.remove('hidden');
+                forgotFormEl.classList.add('hidden');
+                otpVerifyFormEl.classList.remove('hidden');
+                clearOtpBoxes();
+                otpInputs[0].focus();
+                startResendCooldown(60);
             });
 
-            document.getElementById('resetForm').addEventListener('submit', async function (e) {
+            resendOtpBtn.addEventListener('click', async function () {
+                hideAlert(forgotAlert);
+                const res = await requestResetOtp(resendOtpBtn);
+
+                if (res.status === 429) {
+                    if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+                    startRateLimitCountdown(forgotAlert, resendOtpBtn, res.data.retryAfterSeconds || 60, res.data.error);
+                    return;
+                }
+
+                if (!res.ok) {
+                    showAlert(forgotAlert, 'error', res.data.error || 'Failed to resend code.');
+                    return;
+                }
+
+                showAlert(forgotAlert, 'success', res.data.message);
+                clearOtpBoxes();
+                otpInputs[0].focus();
+                startResendCooldown(60);
+            });
+
+            otpVerifyFormEl.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(forgotAlert);
+                const btn = document.getElementById('verifyOtpSubmit');
+                const email = document.getElementById('forgotEmail').value.trim();
+                const otp = otpInputs.map(function (b) { return b.value.trim(); }).join('');
+
+                if (!/^\d{6}$/.test(otp)) {
+                    showAlert(forgotAlert, 'error', 'Please enter all 6 digits.');
+                    return;
+                }
+
+                setBtnLoading(btn, true);
+                const res = await api('/api/admin/verify-reset-otp', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, otp }),
+                });
+                setBtnLoading(btn, false);
+
+                if (res.status === 429) {
+                    startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
+                    return;
+                }
+
+                if (!res.ok) {
+                    showAlert(forgotAlert, 'error', res.data.error || 'Invalid or expired reset code.');
+                    clearOtpBoxes();
+                    otpInputs[0].focus();
+                    return;
+                }
+
+                verifiedOtp = otp;
+                if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+                otpVerifyFormEl.classList.add('hidden');
+                resetFormEl.classList.remove('hidden');
+                showAlert(forgotAlert, 'success', res.data.message || 'Code verified. Set your new password.');
+                document.getElementById('resetNewPassword').focus();
+            });
+
+            resetFormEl.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 hideAlert(forgotAlert);
                 const btn = document.getElementById('resetSubmit');
                 const email = document.getElementById('forgotEmail').value.trim();
-                const otp = document.getElementById('resetOtp').value.trim();
                 const newPassword = document.getElementById('resetNewPassword').value;
+                const confirmPassword = document.getElementById('resetConfirmPassword').value;
+
+                if (newPassword !== confirmPassword) {
+                    showAlert(forgotAlert, 'error', 'Passwords do not match.');
+                    return;
+                }
 
                 setBtnLoading(btn, true);
                 const res = await api('/api/admin/reset-password', {
                     method: 'POST',
-                    body: JSON.stringify({ email, otp, newPassword }),
+                    body: JSON.stringify({ email, otp: verifiedOtp, newPassword }),
                 });
 
                 setBtnLoading(btn, false);
@@ -1089,8 +1268,7 @@
                     return;
                 }
 
-                document.getElementById('resetForm').reset();
-                document.getElementById('resetForm').classList.add('hidden');
+                resetForgotFlow();
                 forgotCard.classList.add('hidden');
                 loginCard.classList.remove('hidden');
                 showAlert(loginAlert, 'success', res.data.message);
