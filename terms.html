@@ -10,6 +10,7 @@
     <link rel="shortcut icon" href="favicon.ico" sizes="32x32" type="image/x-icon" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+    <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#f4f1ea">
 
     <meta name="description" content="Terms of Service, Copyright, and DMCA notice for Rahul Raj (rahulophile.in)." />
@@ -19,157 +20,424 @@
     <link rel="preload" as="font" href="assets/fonts/NeueMontreal-Regular.otf" type="font/otf" crossorigin="anonymous">
     <link href="assets/css/normalize.css" rel="stylesheet">
     <link href="assets/css/styleguide.css" rel="stylesheet">
+    <link href="assets/css/components.css" rel="stylesheet">
+    <link href="assets/css/style-new.css" rel="stylesheet">
 
     <style>
-        :root {
-            --bg: #f4f1ea;
-            --fg: #1d1b18;
-            --muted-fg: #5e5a52;
-            --border: #ddd6c7;
-            --accent: #cc4e27;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--fg);
+        #blog {
+            --color-bg: #f4f1ea;
+            --color-fg: #1d1b18;
+            --color-surface: #ffffff;
+            --color-muted: #ebe6db;
+            --color-muted-fg: #5e5a52;
+            --color-border: #ddd6c7;
+            --color-border-strong: #c8c0ae;
+            --color-accent: #cc4e27;
+            --color-accent-strong: #a23d1e;
+            background-color: var(--color-bg);
+            color: var(--color-fg);
             font-family: 'Dennis Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.65;
+            overflow-x: clip;
         }
-        a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-        .site-header {
-            border-bottom: 1px solid var(--border);
-            background: rgba(244, 241, 234, 0.92);
+        #blog .blog-scope {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-bg);
+            color: var(--color-fg);
+        }
+        #blog .site-header {
             position: sticky;
             top: 0;
+            z-index: 40;
+            border-bottom: 1px solid var(--color-border);
+            background-color: rgba(244, 241, 234, 0.92);
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
-        .header-inner {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 16px 20px;
+        #blog .header-inner {
+            width: 100%;
+            padding: 16px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
         }
-        .brand {
-            display: inline-flex;
+        #blog .brand-logo {
+            display: flex;
             align-items: center;
             gap: 10px;
-            text-decoration: none;
-            color: var(--fg);
             font-size: 16px;
+            font-weight: 600;
+            color: var(--color-fg);
+            text-decoration: none;
+            letter-spacing: -0.02em;
         }
-        .brand img { width: 24px; height: 24px; object-fit: cover; }
-        .nav-links { display: flex; gap: 18px; font-size: 14px; }
-        .nav-links a { color: var(--muted-fg); text-decoration: none; }
-        .nav-links a:hover { color: var(--fg); }
-        main {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 40px 20px 64px;
+        #blog .brand-mark {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            object-fit: cover;
+            flex-shrink: 0;
         }
-        .meta-date {
+        #blog .header-nav {
+            display: none;
+            align-items: center;
+            gap: 28px;
+        }
+        #blog .header-nav a {
+            position: relative;
+            font-size: 14px;
+            color: var(--color-muted-fg);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        #blog .header-nav a:hover { color: var(--color-fg); }
+        #blog .header-actions { display: flex; align-items: center; gap: 8px; }
+        #blog .desktop-only-actions { display: none; }
+        #blog .btn-accent {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 0;
+            background-color: var(--color-accent);
+            color: #f4f1ea;
             font-size: 13px;
-            color: var(--muted-fg);
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+        #blog .btn-accent:hover { background-color: var(--color-accent-strong); }
+        #blog .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 0;
+            border: 1px solid var(--color-border-strong);
+            background-color: transparent;
+            color: var(--color-fg);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+        #blog .btn-outline:hover { background-color: var(--color-muted); }
+        #blog .mobile-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 0;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--color-fg);
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #blog .mobile-nav-drawer {
+            display: none;
+            border-top: 1px solid var(--color-border);
+            background-color: var(--color-bg);
+            padding: 16px 24px;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #blog .mobile-nav-drawer.open { display: flex; }
+        #blog .mobile-nav-drawer a {
+            color: var(--color-fg);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 6px 0;
+        }
+        #blog .blog-main {
+            flex: 1 0 auto;
+            width: 100%;
+            padding: 40px 24px 64px;
+        }
+        #blog .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--color-muted-fg);
+            margin-bottom: 24px;
+        }
+        #blog .breadcrumb a { color: var(--color-muted-fg); text-decoration: none; }
+        #blog .breadcrumb a:hover { color: var(--color-fg); }
+        #blog .breadcrumb .current { color: var(--color-fg); font-weight: 500; }
+        #blog .legal-header {
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+        }
+        #blog .legal-date {
+            font-size: 13px;
+            color: var(--color-muted-fg);
             margin: 0 0 8px;
         }
-        h1 {
-            font-size: 34px;
+        #blog .legal-title {
+            font-size: clamp(30px, 4vw, 44px);
             font-weight: 800;
-            letter-spacing: -0.02em;
-            margin: 0 0 24px;
-            line-height: 1.2;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            margin: 0;
+            color: var(--color-fg);
         }
-        h2 {
-            font-size: 20px;
+        #blog .legal-body {
+            font-size: 16.5px;
+            line-height: 1.65;
+            color: var(--color-fg);
+        }
+        #blog .legal-body h2 {
+            font-size: 21px;
             font-weight: 800;
             margin: 28px 0 8px;
             line-height: 1.3;
+            color: var(--color-fg);
         }
-        p, li {
-            font-size: 16px;
-            color: var(--fg);
+        #blog .legal-body p {
             margin: 0 0 12px;
+            color: var(--color-fg);
         }
-        ul {
-            padding-left: 20px;
-            margin: 0 0 16px;
+        #blog .legal-body ul {
+            padding-left: 22px;
+            margin: 0 0 14px;
         }
-        ul li {
+        #blog .legal-body ul li {
             list-style: disc;
+            display: list-item;
             margin-bottom: 6px;
         }
-        .site-footer {
-            border-top: 1px solid var(--border);
-            padding: 20px;
+        #blog .legal-body li::marker { color: var(--color-accent); }
+        #blog .legal-body a {
+            color: var(--color-accent);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        #blog .site-footer {
+            border-top: 1px solid var(--color-border);
+            background-color: var(--color-bg);
+            color: var(--color-fg);
+            margin-top: auto;
+        }
+        #blog .footer-grid {
+            width: 100%;
+            padding: 48px 24px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+        #blog .footer-brand-desc {
+            margin-top: 12px;
             font-size: 13px;
-            color: var(--muted-fg);
+            line-height: 1.6;
+            color: var(--color-muted-fg);
+            max-width: 280px;
         }
-        .footer-inner {
-            max-width: 860px;
-            margin: 0 auto;
+        #blog .footer-socials { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+        #blog .footer-socials a { color: var(--color-muted-fg); text-decoration: none; }
+        #blog .footer-socials a:hover { color: var(--color-fg); }
+        #blog .footer-col-title { font-size: 13px; font-weight: 600; color: var(--color-fg); margin-bottom: 12px; }
+        #blog .footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        #blog .footer-links a { font-size: 13px; color: var(--color-muted-fg); text-decoration: none; }
+        #blog .footer-links a:hover { color: var(--color-fg); }
+        #blog .footer-bottom { border-top: 1px solid var(--color-border); }
+        #blog .footer-bottom-inner {
+            width: 100%;
+            padding: 16px 24px;
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 12px;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--color-muted-fg);
         }
-        .footer-legal { display: flex; gap: 16px; }
-        .footer-legal a { color: var(--muted-fg); text-decoration: none; }
-        .footer-legal a:hover { color: var(--fg); text-decoration: underline; }
+        #blog .footer-bottom-inner p { margin: 0; color: var(--color-muted-fg); }
+        @media (min-width: 640px) {
+            #blog .header-inner, #blog .blog-main, #blog .footer-grid, #blog .footer-bottom-inner {
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+        }
+        @media (min-width: 768px) {
+            #blog .footer-grid { grid-template-columns: repeat(4, 1fr); }
+            #blog .footer-bottom-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+        @media (min-width: 1024px) {
+            #blog .header-inner, #blog .blog-main, #blog .footer-grid, #blog .footer-bottom-inner {
+                padding-left: 56px;
+                padding-right: 56px;
+            }
+            #blog .header-nav { display: flex; }
+            #blog .desktop-only-actions { display: flex !important; align-items: center; gap: 8px; }
+            #blog .mobile-menu-btn { display: none; }
+        }
     </style>
 </head>
 
-<body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="index.html">
-                <img src="favicon.png" alt="Rahulophile" />
-                <span>rahulophile<strong style="font-weight: 800;">.in</strong></span>
-            </a>
-            <nav class="nav-links" aria-label="Primary">
-                <a href="index.html">Home</a>
-                <a href="work.html">Work</a>
-                <a href="blog.html">Blog</a>
-            </nav>
+<body id="blog">
+    <main class="main" id="terms-page">
+        <div class="main-wrap blog-scope">
+            <header class="site-header">
+                <div class="header-inner">
+                    <a class="brand-logo" href="index.html">
+                        <img src="favicon.png" alt="rahulophile.in" class="brand-mark" />
+                        <span style="font-weight: 400;">rahulophile<strong style="font-weight: 700;">.in</strong></span>
+                    </a>
+
+                    <nav class="header-nav" aria-label="Main navigation">
+                        <a href="index.html">Home</a>
+                        <a href="work.html">Work</a>
+                        <a href="blog.html">Blog</a>
+                        <a href="index.html#about">About</a>
+                        <a href="index.html#contact">Contact</a>
+                    </nav>
+
+                    <div class="header-actions">
+                        <div class="desktop-only-actions">
+                            <a href="work.html" class="btn-accent">Explore Work</a>
+                            <a href="index.html#contact" class="btn-outline">Contact</a>
+                        </div>
+                        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 5h16"></path>
+                                <path d="M4 12h16"></path>
+                                <path d="M4 19h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="mobileDrawer" class="mobile-nav-drawer">
+                    <a href="index.html">Home</a>
+                    <a href="work.html">Work</a>
+                    <a href="blog.html">Blog</a>
+                    <a href="index.html#about">About</a>
+                    <a href="index.html#contact">Contact</a>
+                </div>
+            </header>
+
+            <section class="blog-main">
+                <nav aria-label="Breadcrumb" class="breadcrumb">
+                    <span><a href="index.html">Home</a></span>
+                    <span aria-hidden="true">/</span>
+                    <span class="current" aria-current="page">Terms of Service</span>
+                </nav>
+
+                <div class="legal-header">
+                    <p class="legal-date">Last updated: December 22, 2026</p>
+                    <h1 class="legal-title">Terms of Service</h1>
+                </div>
+
+                <div class="legal-body">
+                    <p>By accessing or using <strong>rahulophile.in</strong>, you agree to these Terms of Service. If you do not agree, please discontinue use of the website.</p>
+
+                    <h2>1. Use of Website</h2>
+                    <p>This website showcases the software engineering portfolio, projects, and technical writing of <strong>Rahul Raj (Rahulophile)</strong>. You agree not to misuse, scrape excessively, attempt unauthorized access to administrative endpoints, or disrupt site availability.</p>
+
+                    <h2>2. Intellectual Property, Copyright &amp; DMCA</h2>
+                    <ul>
+                        <li>All original articles, project write-ups, branding, and custom media published on <strong>rahulophile.in</strong> are the intellectual property of Rahul Raj unless otherwise attributed.</li>
+                        <li>You may share links to articles or quote brief excerpts with clear attribution and a link back to the original page.</li>
+                        <li><strong>DMCA / Copyright Notice:</strong> If you believe any content or image on this site infringes your copyright, please email <a href="mailto:rahultime2018@gmail.com?subject=DMCA%20%2F%20Copyright%20Notice%20%E2%80%94%20rahulophile.in">rahultime2018@gmail.com</a> with the URL and proof of ownership, and it will be reviewed and removed promptly if valid.</li>
+                    </ul>
+
+                    <h2>3. External Links</h2>
+                    <p>Links to external websites, client projects, GitHub repositories, or YouTube videos are provided for convenience and reference. We are not responsible for the content or practices of third-party websites.</p>
+
+                    <h2>4. Disclaimer</h2>
+                    <p>All articles, code snippets, and technical tutorials on the blog are provided "as is" for informational and educational purposes without warranty of any kind.</p>
+
+                    <h2>5. Changes &amp; Contact</h2>
+                    <p>These terms may be updated periodically. Questions may be sent to <a href="mailto:rahultime2018@gmail.com">rahultime2018@gmail.com</a>.</p>
+                </div>
+            </section>
+
+            <footer class="site-footer">
+                <div class="footer-grid">
+                    <div>
+                        <a class="brand-logo" href="index.html">
+                            <img src="favicon.png" alt="rahulophile.in" class="brand-mark" />
+                            <span style="font-weight: 400;">rahulophile<strong style="font-weight: 700;">.in</strong></span>
+                        </a>
+                        <p class="footer-brand-desc">Full Stack MERN Developer &amp; Data Science Enthusiast building scalable web apps, mobile tools, and AI-driven products.</p>
+                        <div class="footer-socials">
+                            <a target="_blank" rel="noopener noreferrer" aria-label="X" href="https://x.com/rahulophile">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+                            </a>
+                            <a target="_blank" rel="noopener noreferrer" aria-label="GitHub" href="https://github.com/rahulophile">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"></path></svg>
+                            </a>
+                            <a target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" href="https://www.linkedin.com/in/rahulophile/">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                            </a>
+                            <a target="_blank" rel="noopener noreferrer" aria-label="YouTube" href="https://www.youtube.com/@rahulophile">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="footer-col-title">Explore</div>
+                        <ul class="footer-links">
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="work.html">Work</a></li>
+                            <li><a href="blog.html">Blog</a></li>
+                            <li><a href="index.html#about">Tech Skills</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div class="footer-col-title">Projects</div>
+                        <ul class="footer-links">
+                            <li><a href="https://codacoding.dev/" target="_blank" rel="noopener noreferrer">CodaCoding</a></li>
+                            <li><a href="https://expo.dev/accounts/rahulophile/projects/hostel-gate/builds" target="_blank" rel="noopener noreferrer">HostelGate</a></li>
+                            <li><a href="https://visiongecv.netlify.app/" target="_blank" rel="noopener noreferrer">VisionGECV</a></li>
+                            <li><a href="https://www.engineersadda.in/" target="_blank" rel="noopener noreferrer">EngineersAdda</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div class="footer-col-title">Connect</div>
+                        <ul class="footer-links">
+                            <li><a href="mailto:rahultime2018@gmail.com">Email</a></li>
+                            <li><a href="https://www.linkedin.com/in/rahulophile/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                            <li><a href="https://github.com/rahulophile" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                            <li><a href="https://www.instagram.com/rahulophile/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <div class="footer-bottom-inner">
+                        <p>© Code By Rahul</p>
+                        <p><a href="privacy-policy.html" style="color:inherit;text-decoration:none;">Privacy Policy</a> · <a href="terms.html" style="color:inherit;text-decoration:none;">Terms of Service</a></p>
+                    </div>
+                </div>
+            </footer>
         </div>
-    </header>
-
-    <main>
-        <p class="meta-date">Last updated: December 22, 2026</p>
-        <h1>Terms of Service</h1>
-        <p>By accessing or using <strong>rahulophile.in</strong>, you agree to these Terms of Service. If you do not agree, please discontinue use of the website.</p>
-
-        <h2>1. Use of Website</h2>
-        <p>This website showcases the software engineering portfolio, projects, and technical writing of <strong>Rahul Raj (Rahulophile)</strong>. You agree not to misuse, scrape excessively, attempt unauthorized access to administrative endpoints, or disrupt site availability.</p>
-
-        <h2>2. Intellectual Property, Copyright &amp; DMCA</h2>
-        <ul>
-            <li>All original articles, project write-ups, branding, and custom media published on <strong>rahulophile.in</strong> are the intellectual property of Rahul Raj unless otherwise attributed.</li>
-            <li>You may share links to articles or quote brief excerpts with clear attribution and a link back to the original page.</li>
-            <li><strong>DMCA / Copyright Notice:</strong> If you believe any content or image on this site infringes your copyright, please email <a href="mailto:rahultime2018@gmail.com?subject=DMCA%20%2F%20Copyright%20Notice%20%E2%80%94%20rahulophile.in">rahultime2018@gmail.com</a> with the URL and proof of ownership, and it will be reviewed and removed promptly if valid.</li>
-        </ul>
-
-        <h2>3. External Links</h2>
-        <p>Links to external websites, client projects, GitHub repositories, or YouTube videos are provided for convenience and reference. We are not responsible for the content or practices of third-party websites.</p>
-
-        <h2>4. Disclaimer</h2>
-        <p>All articles, code snippets, and technical tutorials on the blog are provided "as is" for informational and educational purposes without warranty of any kind.</p>
-
-        <h2>5. Changes &amp; Contact</h2>
-        <p>These terms may be updated periodically. Questions may be sent to <a href="mailto:rahultime2018@gmail.com">rahultime2018@gmail.com</a>.</p>
     </main>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <span>© 2026 Rahul Raj (Rahulophile)</span>
-            <div class="footer-legal">
-                <a href="privacy-policy.html">Privacy Policy</a>
-                <a href="terms.html">Terms of Service</a>
-            </div>
-        </div>
-    </footer>
+    <script>
+        (function () {
+            var btn = document.getElementById('mobileMenuBtn');
+            var drawer = document.getElementById('mobileDrawer');
+            if (!btn || !drawer) return;
+            var openSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>';
+            var closeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"></path><path d="M6 6l12 12"></path></svg>';
+            btn.addEventListener('click', function () {
+                var isOpen = drawer.classList.toggle('open');
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                btn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+                btn.innerHTML = isOpen ? closeSvg : openSvg;
+            });
+        })();
+    </script>
 </body>
 
 </html>
