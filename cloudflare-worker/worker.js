@@ -697,5 +697,81 @@ async function handleRequest(req, env) {
             return jsonResp(req, env, 200, { ok: true });
         }
 
+        // POST /api/admin/upload-image (Supabase Storage)
+        if (req.method === 'POST' && pathname === '/api/admin/upload-image') {
+            const session = await requireSession(req, env, admin, true);
+            if (!session) return jsonResp(req, env, 401, { error: 'Unauthorized' });
+            if (session === 'CSRF_INVALID') return jsonResp(req, env, 403, { error: 'Invalid CSRF token' });
+
+            const body = await req.json().catch(() => ({}));
+            const dataUrl = String(body.dataUrl || '');
+            const match = dataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i);
+            if (!match) {
+                return jsonResp(req, env, 400, { error: 'Invalid image format. Use PNG, JPG, WEBP, or GIF.' });
+            }
+
+            const mimeType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+            const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+            const ext = extMap[mimeType] || 'png';
+            const rawBase64 = match[2].replace(/\s+/g, '');
+
+            let bytes;
+            try {
+                const bin = atob(rawBase64);
+                bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            } catch {
+                return jsonResp(req, env, 400, { error: 'Corrupted image data.' });
+            }
+
+            if (bytes.byteLength > 5 * 1024 * 1024) {
+                return jsonResp(req, env, 400, { error: 'Image must be 5MB or smaller.' });
+            }
+
+            const baseUrl = supaBaseUrl(env);
+            const bucket = 'blog-images';
+            const bucketCheck = await fetch(`${baseUrl}/storage/v1/bucket/${bucket}`, {
+                headers: {
+                    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+                    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+                },
+            });
+            if (!bucketCheck.ok) {
+                const createBucket = await fetch(`${baseUrl}/storage/v1/bucket`, {
+                    method: 'POST',
+                    headers: {
+                        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+                        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: bucket, name: bucket, public: true }),
+                });
+                if (!createBucket.ok) {
+                    const errTxt = await createBucket.text();
+                    return jsonResp(req, env, 500, { error: 'Storage bucket setup failed: ' + errTxt });
+                }
+            }
+
+            const safeBase = slugify(String(body.filename || 'image').replace(/\.[^.]+$/, '')).slice(0, 40);
+            const objectName = `${Date.now()}-${randomHex(6)}-${safeBase}.${ext}`;
+            const uploadRes = await fetch(`${baseUrl}/storage/v1/object/${bucket}/${objectName}`, {
+                method: 'POST',
+                headers: {
+                    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+                    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+                    'Content-Type': mimeType,
+                    'x-upsert': 'false',
+                },
+                body: bytes,
+            });
+            if (!uploadRes.ok) {
+                const errTxt = await uploadRes.text();
+                return jsonResp(req, env, 500, { error: 'Image upload failed: ' + errTxt });
+            }
+
+            const publicUrl = `${baseUrl}/storage/v1/object/public/${bucket}/${objectName}`;
+            return jsonResp(req, env, 200, { ok: true, path: publicUrl });
+        }
+
         return jsonResp(req, env, 404, { error: 'Endpoint not found.' });
 }
