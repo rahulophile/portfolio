@@ -1,8 +1,7 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
+  "routes": [
     {
-      "source": "/blog",
+      "src": "^/blog(?:\\.html)?$",
       "has": [
         {
           "type": "query",
@@ -10,18 +9,22 @@
           "value": "(?<post>.+)"
         }
       ],
-      "destination": "https://rahulophile-blog-api.rahulophile.workers.dev/api/og-blog?post=:post"
+      "dest": "https://rahulophile-blog-api.rahulophile.workers.dev/api/og-blog?post=$post"
     },
     {
-      "source": "/blog.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "post",
-          "value": "(?<post>.+)"
-        }
-      ],
-      "destination": "https://rahulophile-blog-api.rahulophile.workers.dev/api/og-blog?post=:post"
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/work$",
+      "dest": "/work.html"
+    },
+    {
+      "src": "^/blog$",
+      "dest": "/blog.html"
+    },
+    {
+      "src": "^/admin$",
+      "dest": "/admin.html"
     }
   ]
 }
