@@ -1,3 +1,27 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/blog",
+      "has": [
+        {
+          "type": "query",
+          "key": "post",
+          "value": "(?<post>.+)"
+        }
+      ],
+      "destination": "https://rahulophile-blog-api.rahulophile.workers.dev/api/og-blog?post=:post"
+    },
+    {
+      "source": "/blog.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "post",
+          "value": "(?<post>.+)"
+        }
+      ],
+      "destination": "https://rahulophile-blog-api.rahulophile.workers.dev/api/og-blog?post=:post"
+    }
+  ]
 }

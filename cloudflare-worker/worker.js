@@ -353,6 +353,66 @@ async function handleRequest(req, env) {
             return jsonResp(req, env, 200, rows.map(dbRowToPost));
         }
 
+        // Dynamic Open Graph HTML for shared post links (/blog?post=slug)
+        if (req.method === 'GET' && pathname === '/api/og-blog') {
+            const slug = String(url.searchParams.get('post') || '').trim();
+            const escAttr = (s) => String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const [pageRes, postRes] = await Promise.all([
+                fetch('https://www.rahulophile.in/blog.html', { redirect: 'follow' }).catch(() => null),
+                slug
+                    ? supa(env, `blog_posts?or=(slug.eq.${encodeURIComponent(slug)},id.eq.${encodeURIComponent(slug)})&published=eq.true&limit=1`).catch(() => null)
+                    : Promise.resolve(null),
+            ]);
+
+            const row = postRes && Array.isArray(postRes.data) && postRes.data[0] ? postRes.data[0] : null;
+            let html = pageRes && pageRes.ok ? await pageRes.text() : '';
+
+            if (row) {
+                const postTitle = row.title || 'Blog · Rahulophile';
+                const postDesc = (row.excerpt || 'Articles, build logs, and engineering notes by Rahul Raj (Rahulophile).').slice(0, 220);
+                const postUrl = `https://rahulophile.in/blog?post=${encodeURIComponent(row.slug || slug)}`;
+                const rawImg = String(row.featured_image || '').trim();
+                const ogImage = rawImg.startsWith('http://') || rawImg.startsWith('https://')
+                    ? rawImg
+                    : (rawImg ? `https://rahulophile.in/${rawImg.replace(/^\/+/, '')}` : 'https://rahulophile.in/assets/img/DP.webp');
+                const imgAlt = row.featured_image_alt || postTitle;
+
+                if (html) {
+                    html = html
+                        .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(postTitle)} · Rahulophile</title>`)
+                        .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escAttr(postDesc)}" />`)
+                        .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${escAttr(postUrl)}" />`)
+                        .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escAttr(postTitle)}" />`)
+                        .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escAttr(postDesc)}" />`)
+                        .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escAttr(postUrl)}" />`)
+                        .replace(
+                            /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+                            `<meta property="og:image" content="${escAttr(ogImage)}" />\n    <meta property="og:image:secure_url" content="${escAttr(ogImage)}" />\n    <meta property="og:image:alt" content="${escAttr(imgAlt)}" />`
+                        )
+                        .replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="article" />`)
+                        .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${escAttr(postTitle)}" />`)
+                        .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escAttr(postDesc)}" />`)
+                        .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${escAttr(ogImage)}" />`);
+                } else {
+                    html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>${escAttr(postTitle)} · Rahulophile</title><meta name="description" content="${escAttr(postDesc)}" /><meta property="og:type" content="article" /><meta property="og:title" content="${escAttr(postTitle)}" /><meta property="og:description" content="${escAttr(postDesc)}" /><meta property="og:url" content="${escAttr(postUrl)}" /><meta property="og:image" content="${escAttr(ogImage)}" /><meta property="og:image:secure_url" content="${escAttr(ogImage)}" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${escAttr(postTitle)}" /><meta name="twitter:description" content="${escAttr(postDesc)}" /><meta name="twitter:image" content="${escAttr(ogImage)}" /></head><body><p><a href="${escAttr(postUrl)}">${escAttr(postTitle)}</a></p></body></html>`;
+                }
+            }
+
+            return new Response(html || 'Not found', {
+                status: html ? 200 : 404,
+                headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'public, max-age=60',
+                },
+            });
+        }
+
         if (!pathname.startsWith('/api/admin/')) {
             return jsonResp(req, env, 404, { error: 'Not found' });
         }
