@@ -1814,6 +1814,14 @@ function initBlogPage() {
             faqsHtml +
             relatedHtml;
 
+        articleView.querySelectorAll('.page-content table').forEach(function (tbl) {
+            if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'table-scroll';
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+        });
+
         document.getElementById('crumbBlogLink').onclick = function (e) {
             e.preventDefault();
             showListView(true);
