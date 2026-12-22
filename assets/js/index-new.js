@@ -1981,5 +1981,5 @@ function initBlogPage() {
             });
     }
 
-    loadBlogFeed(feedUrl, !isLocalHost);
+    loadBlogFeed(feedUrl, false);
 }
