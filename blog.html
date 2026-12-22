@@ -500,9 +500,8 @@
                 padding: 56px 24px;
                 text-align: center;
                 color: var(--color-muted-fg);
-                border: 1px dashed var(--color-border-strong);
-                border-radius: 8px;
-                background-color: var(--color-surface);
+                background: transparent;
+                border: none;
             }
 
             #blog .empty-state h3 {
@@ -1107,7 +1106,7 @@
 
                     <div id="emptyState" class="empty-state">
                         <h3 id="emptyTitle">No posts published yet</h3>
-                        <p id="emptyDesc">Upload posts from your dashboard to <code>data/blogs.json</code> to display them here.</p>
+                        <p id="emptyDesc"></p>
                     </div>
 
                     <nav class="pagination" aria-label="Pagination">

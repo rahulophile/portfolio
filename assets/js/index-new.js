@@ -1851,7 +1851,7 @@ function initBlogPage() {
 
         if (allPosts.length === 0) {
             emptyTitle.textContent = 'No posts published yet';
-            emptyDesc.innerHTML = 'Upload posts from your dashboard to <code>data/blogs.json</code> to display them here.';
+            emptyDesc.textContent = '';
             emptyState.style.display = 'block';
             paginationInfo.textContent = 'Page 1 of 1';
             return;
