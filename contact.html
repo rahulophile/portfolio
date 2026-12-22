@@ -13,8 +13,8 @@
     <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="msapplication-TileColor" content="#ffffff">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="msapplication-TileColor" content="#1C1D20">
+    <meta name="theme-color" content="#1C1D20">
 
     <meta name="description"
         content="Contact Rahul Raj (Rahulophile) for Full Stack MERN web apps, React Native mobile apps, AI/ML integrations, and freelance projects. Email: rahultime2018@gmail.com." />
@@ -89,60 +89,129 @@
     </script>
 
     <style>
+        #contact-page,
+        #contact-page .main-wrap,
+        #contact-page .contact-header {
+            background-color: #1C1D20;
+            color: #FFFFFF;
+        }
+        #contact-page .contact-header .nav-bar a,
+        #contact-page .contact-header .nav-bar .btn-text-inner,
+        #contact-page .contact-header .nav-bar .cbd {
+            color: #FFFFFF;
+        }
+        #contact-page .contact-header .links-wrap li.active a::after {
+            background-color: #FFFFFF;
+        }
+        #contact-page .contact-hero-title {
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
+            flex-wrap: wrap;
+        }
+        #contact-page .contact-avatar {
+            width: 0.9em;
+            height: 0.9em;
+            border-radius: 50%;
+            background: url('assets/img/DP.webp') center center / cover no-repeat;
+            display: inline-block;
+            flex-shrink: 0;
+        }
         .contact-grid {
             display: grid;
-            grid-template-columns: 1.3fr 0.85fr;
-            gap: clamp(32px, 6vw, 84px);
-            padding-top: 2em;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: clamp(32px, 6vw, 88px);
             align-items: start;
         }
         .contact-form-row {
-            border-top: 1px solid rgba(28, 29, 32, 0.16);
-            padding: 1.4em 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.6em 0;
+            display: flex;
+            gap: 1.2em;
+            align-items: flex-start;
         }
-        .contact-form-row label {
+        .contact-form-num {
+            font-size: 0.85em;
+            opacity: 0.45;
+            padding-top: 0.2em;
+            min-width: 24px;
+        }
+        .contact-form-field {
+            flex: 1;
+        }
+        .contact-form-field label {
             display: block;
-            font-size: 0.9em;
-            opacity: 0.6;
-            margin-bottom: 0.6em;
+            font-size: 1.1em;
+            color: #FFFFFF;
+            margin-bottom: 0.65em;
+            font-weight: 450;
         }
-        .contact-form-row input,
-        .contact-form-row select,
-        .contact-form-row textarea {
+        .contact-form-field input,
+        .contact-form-field select,
+        .contact-form-field textarea {
             width: 100%;
             border: none;
             background: transparent;
-            font-size: 1.15em;
-            color: inherit;
+            font-size: 1.05em;
+            color: rgba(255, 255, 255, 0.88);
             outline: none;
             font-family: inherit;
+            padding: 0;
         }
-        .contact-form-row textarea {
+        .contact-form-field select option {
+            background: #1C1D20;
+            color: #FFFFFF;
+        }
+        .contact-form-field input::placeholder,
+        .contact-form-field textarea::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+        .contact-form-field textarea {
             resize: vertical;
-            min-height: 90px;
+            min-height: 100px;
+        }
+        .contact-submit-wrap {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 2em;
+        }
+        .contact-submit-wrap .btn-round .btn-click {
+            background: #455CE9;
+            border: none;
+            cursor: pointer;
         }
         .contact-side h5 {
-            opacity: 0.5;
+            color: rgba(255, 255, 255, 0.45);
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            margin-bottom: 0.7em;
+            margin-bottom: 0.9em;
+            font-weight: 450;
         }
         .contact-side-block {
-            margin-bottom: 2.2em;
+            margin-bottom: 2.4em;
         }
         .contact-side-block a {
             display: inline-block;
-            color: inherit;
+            color: #FFFFFF;
             text-decoration: none;
-            font-size: 1.1em;
-            margin-bottom: 0.35em;
+            font-size: 1.05em;
+            margin-bottom: 0.45em;
+            transition: opacity 0.15s ease;
         }
         .contact-side-block a:hover {
-            text-decoration: underline;
+            opacity: 0.7;
+        }
+        .contact-side-block p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.05em;
+            margin: 0;
         }
         @media screen and (max-width: 820px) {
             .contact-grid {
                 grid-template-columns: 1fr;
+            }
+            .contact-submit-wrap {
+                justify-content: flex-start;
             }
         }
     </style>
@@ -166,7 +235,7 @@
         </div>
     </div>
 
-    <main class="main" id="contact-page" data-barba="container" data-barba-namespace="contact">
+    <main class="main theme-dark" id="contact-page" data-barba="container" data-barba-namespace="contact">
         <div class="btn btn-hamburger">
             <div class="btn-click magnetic" data-strength="50" data-strength-text="25">
                 <div class="btn-fill"></div>
@@ -247,7 +316,7 @@
         </div>
 
         <div class="main-wrap" data-scroll-container>
-            <header class="section default-header work-header" data-scroll-section>
+            <header class="section default-header contact-header theme-dark" data-scroll-section>
                 <div class="nav-bar">
                     <div class="credits-top">
                         <div class="btn btn-link btn-left-top">
@@ -291,42 +360,66 @@
                 <div class="container medium once-in">
                     <div class="row">
                         <div class="flex-col">
-                            <h1><span>Let's start a </span><span>project together</span></h1>
+                            <h1 class="contact-hero-title">
+                                <span class="contact-avatar" aria-hidden="true"></span>
+                                <span>Let's start a project together</span>
+                            </h1>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <section class="section once-in" data-scroll-section style="padding-top: 0;">
+            <section class="section theme-dark once-in" data-scroll-section style="padding-top: 0;">
                 <div class="container medium">
                     <div class="contact-grid">
                         <form id="contactInquiryForm" onsubmit="return sendContactMail(event);">
                             <div class="contact-form-row">
-                                <label for="cName">01 · What's your name?</label>
-                                <input id="cName" type="text" required placeholder="John Doe *" />
+                                <span class="contact-form-num">01</span>
+                                <div class="contact-form-field">
+                                    <label for="cName">What's your name?</label>
+                                    <input id="cName" type="text" required placeholder="John Doe *" />
+                                </div>
                             </div>
                             <div class="contact-form-row">
-                                <label for="cEmail">02 · What's your email?</label>
-                                <input id="cEmail" type="email" required placeholder="john@example.com *" />
+                                <span class="contact-form-num">02</span>
+                                <div class="contact-form-field">
+                                    <label for="cEmail">What's your email?</label>
+                                    <input id="cEmail" type="email" required placeholder="john@doe.com *" />
+                                </div>
                             </div>
                             <div class="contact-form-row">
-                                <label for="cService">03 · What services are you looking for?</label>
-                                <select id="cService">
-                                    <option value="Full Stack MERN Web App">Full Stack MERN Web App</option>
-                                    <option value="React Native Mobile App">React Native Mobile App</option>
-                                    <option value="AI / Data Science Integration">AI / Data Science Integration</option>
-                                    <option value="Freelance / Consultation">Freelance / Consultation</option>
-                                </select>
+                                <span class="contact-form-num">03</span>
+                                <div class="contact-form-field">
+                                    <label for="cOrg">What's the name of your organization?</label>
+                                    <input id="cOrg" type="text" placeholder="John &amp; Doe ®" />
+                                </div>
                             </div>
-                            <div class="contact-form-row" style="border-bottom: 1px solid rgba(28, 29, 32, 0.16); margin-bottom: 2em;">
-                                <label for="cMessage">04 · Your message</label>
-                                <textarea id="cMessage" required placeholder="Hello Rahul, can you help me with..."></textarea>
+                            <div class="contact-form-row">
+                                <span class="contact-form-num">04</span>
+                                <div class="contact-form-field">
+                                    <label for="cService">What services are you looking for?</label>
+                                    <select id="cService">
+                                        <option value="Full Stack MERN Web App">Full Stack MERN Web App</option>
+                                        <option value="React Native Mobile App">React Native Mobile App</option>
+                                        <option value="AI / Data Science Integration">AI / Data Science Integration</option>
+                                        <option value="Freelance / Consultation">Freelance / Consultation</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="btn btn-normal">
-                                <button type="submit" class="btn-click magnetic" data-strength="25" data-strength-text="15" style="background:none;border:none;padding:0;cursor:pointer;">
-                                    <div class="btn-fill"></div>
-                                    <span class="btn-text"><span class="btn-text-inner change">Send Message</span></span>
-                                </button>
+                            <div class="contact-form-row" style="border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                                <span class="contact-form-num">05</span>
+                                <div class="contact-form-field">
+                                    <label for="cMessage">Your message</label>
+                                    <textarea id="cMessage" required placeholder="Hello Rahul, can you help me with ... *"></textarea>
+                                </div>
+                            </div>
+                            <div class="contact-submit-wrap">
+                                <div class="btn btn-round">
+                                    <button type="submit" class="btn-click magnetic" data-strength="100" data-strength-text="50">
+                                        <div class="btn-fill"></div>
+                                        <span class="btn-text"><span class="btn-text-inner">Send it!</span></span>
+                                    </button>
+                                </div>
                             </div>
                         </form>
 
@@ -337,8 +430,9 @@
                                 <a href="tel:+917462022293">+91 7462022293</a>
                             </div>
                             <div class="contact-side-block">
-                                <h5>Location</h5>
-                                <p style="font-size: 1.05em; opacity: 0.85;">Bihar, India · Available Worldwide</p>
+                                <h5>Business Details</h5>
+                                <p>Rahul Raj (Rahulophile)</p>
+                                <p style="opacity:0.65; margin-top:4px;">Location: Bihar, India</p>
                             </div>
                             <div class="contact-side-block">
                                 <h5>Socials</h5>
@@ -353,106 +447,54 @@
                 </div>
             </section>
 
-            <div id="contact" class="footer-wrap footer-footer-wrap theme-dark" data-scroll-section>
-                <footer id="footerr" class="section footer" data-scroll data-scroll-speed="-4" data-scroll-position="bottom">
-                    <div class="container medium">
-                        <div class="row">
-                            <div class="flex-col">
-                                <div class="arrow">
-                                    <svg width="14px" height="14px" viewBox="0 0 14 14" version="1.1" xmlns="http://www.w3.org/2000/svg">
-                                        <title>arrow-up-right</title>
-                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                            <g transform="translate(-1019.000000, -279.000000)" stroke="#FFFFFF" stroke-width="1.5">
-                                                <g transform="translate(1026.000000, 286.000000) rotate(90.000000) translate(-1026.000000, -286.000000) translate(1020.000000, 280.000000)">
-                                                    <polyline points="2.76923077 0 12 0 12 9.23076923"></polyline>
-                                                    <line x1="12" y1="0" x2="0" y2="12"></line>
-                                                </g>
-                                            </g>
-                                        </g>
-                                    </svg>
-                                </div>
-                                <h2><span><div class="profile-picture"></div> Let’s work</span><span>together</span></h2>
+            <footer class="section footer theme-dark" data-scroll-section style="padding-top: 2em; padding-bottom: 0;">
+                <div class="container no-padding">
+                    <div class="row bottom-footer">
+                        <div class="flex-col">
+                            <div class="credits">
+                                <h5>Version</h5>
+                                <p>2026 © Edition</p>
+                            </div>
+                            <div class="time">
+                                <h5>Local time</h5>
+                                <p><span id="timeSpan">09:41 PM IST</span></p>
+                            </div>
+                            <div class="credits">
+                                <h5>Legal</h5>
+                                <p><a href="privacy-policy.html" style="color:inherit;text-decoration:none;">Privacy</a> · <a href="terms.html" style="color:inherit;text-decoration:none;">Terms</a></p>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="flex-col">
-                                <div class="stripe"></div>
-                                <div class="btn-fixed">
-                                    <div class="btn btn-round" data-scroll data-scroll-speed="-1" data-scroll-direction="horizontal" data-scroll-position="bottom" data-scroll-offset="-50%, 0">
-                                        <a target="_blank" href="https://www.linkedin.com/in/rahulophile/" class="btn-click magnetic" data-strength="100" data-strength-text="50">
-                                            <div class="btn-fill"></div>
+                        <div class="flex-col">
+                            <div class="socials">
+                                <h5>Socials</h5>
+                                <ul>
+                                    <li class="btn btn-link btn-link-external">
+                                        <a href="https://github.com/rahulophile" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
+                                            <span class="btn-text"><span class="btn-text-inner">GitHub</span></span>
+                                        </a>
+                                    </li>
+                                    <li class="btn btn-link btn-link-external">
+                                        <a href="https://www.instagram.com/rahulophile/" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
+                                            <span class="btn-text"><span class="btn-text-inner">Instagram</span></span>
+                                        </a>
+                                    </li>
+                                    <li class="btn btn-link btn-link-external">
+                                        <a href="https://x.com/rahulophile" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
+                                            <span class="btn-text"><span class="btn-text-inner">Twitter</span></span>
+                                        </a>
+                                    </li>
+                                    <li class="btn btn-link btn-link-external">
+                                        <a href="https://www.linkedin.com/in/rahulophile/" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
                                             <span class="btn-text"><span class="btn-text-inner">LinkedIn</span></span>
                                         </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="flex-col">
-                                <div class="btn btn-normal">
-                                    <a href="mailto:rahultime2018@gmail.com" class="btn-click magnetic" data-strength="25" data-strength-text="15">
-                                        <div class="btn-fill"></div>
-                                        <span class="btn-text"><span class="btn-text-inner change">rahultime2018@gmail.com</span></span>
-                                    </a>
-                                </div>
-                                <div class="btn btn-normal">
-                                    <a href="tel:+917462022293" class="btn-click magnetic" data-strength="25" data-strength-text="15">
-                                        <div class="btn-fill"></div>
-                                        <span class="btn-text"><span class="btn-text-inner change">+91 7462022293</span></span>
-                                    </a>
-                                </div>
+                                    </li>
+                                </ul>
+                                <div class="stripe"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="container no-padding">
-                        <div class="row bottom-footer">
-                            <div class="flex-col">
-                                <div class="credits">
-                                    <h5>Version</h5>
-                                    <p>2026 © Edition</p>
-                                </div>
-                                <div class="time">
-                                    <h5>Local time</h5>
-                                    <p><span id="timeSpan">09:41 PM IST</span></p>
-                                </div>
-                                <div class="credits">
-                                    <h5>Legal</h5>
-                                    <p><a href="privacy-policy.html" style="color:inherit;text-decoration:none;">Privacy</a> · <a href="terms.html" style="color:inherit;text-decoration:none;">Terms</a></p>
-                                </div>
-                            </div>
-                            <div class="flex-col">
-                                <div class="socials">
-                                    <h5>Socials</h5>
-                                    <ul>
-                                        <li class="btn btn-link btn-link-external">
-                                            <a href="https://github.com/rahulophile" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
-                                                <span class="btn-text"><span class="btn-text-inner">GitHub</span></span>
-                                            </a>
-                                        </li>
-                                        <li class="btn btn-link btn-link-external">
-                                            <a href="https://www.instagram.com/rahulophile/" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
-                                                <span class="btn-text"><span class="btn-text-inner">Instagram</span></span>
-                                            </a>
-                                        </li>
-                                        <li class="btn btn-link btn-link-external">
-                                            <a href="https://x.com/rahulophile" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
-                                                <span class="btn-text"><span class="btn-text-inner">Twitter</span></span>
-                                            </a>
-                                        </li>
-                                        <li class="btn btn-link btn-link-external">
-                                            <a href="https://www.linkedin.com/in/rahulophile/" target="_blank" class="btn-click magnetic" data-strength="20" data-strength-text="10">
-                                                <span class="btn-text"><span class="btn-text-inner">LinkedIn</span></span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                    <div class="stripe"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </footer>
-                <div class="overlay overlay-gradient"></div>
-            </div>
+                </div>
+            </footer>
         </div>
     </main>
 
@@ -461,10 +503,11 @@
             e.preventDefault();
             var name = document.getElementById('cName').value.trim();
             var email = document.getElementById('cEmail').value.trim();
+            var org = document.getElementById('cOrg').value.trim();
             var service = document.getElementById('cService').value;
             var msg = document.getElementById('cMessage').value.trim();
             var subject = encodeURIComponent('Project Inquiry (' + service + ') — ' + name);
-            var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\nService: ' + service + '\n\nMessage:\n' + msg);
+            var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + (org ? '\nOrganization: ' + org : '') + '\nService: ' + service + '\n\nMessage:\n' + msg);
             window.location.href = 'mailto:rahultime2018@gmail.com?subject=' + subject + '&body=' + body;
             return false;
         }
