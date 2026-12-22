@@ -326,6 +326,19 @@ export default {
             return new Response(null, { status: 204, headers: corsHeaders(req, env) });
         }
 
+        try {
+            return await handleRequest(req, env);
+        } catch (err) {
+            return jsonResp(req, env, 500, { error: err && err.message ? err.message : 'Internal server error' });
+        }
+    },
+};
+
+async function handleRequest(req, env) {
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+            return jsonResp(req, env, 500, { error: 'Worker secrets (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are not configured.' });
+        }
+
         const url = new URL(req.url);
         const pathname = url.pathname;
         const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
@@ -648,5 +661,4 @@ export default {
         }
 
         return jsonResp(req, env, 404, { error: 'Endpoint not found.' });
-    },
-};
+}
