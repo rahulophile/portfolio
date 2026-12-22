@@ -482,6 +482,24 @@
             color: var(--muted-fg);
         }
         .word-canvas a { color: var(--accent); text-decoration: underline; }
+        .word-canvas table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .word-canvas th,
+        .word-canvas td {
+            border: 1px solid var(--border-strong);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+            min-width: 60px;
+        }
+        .word-canvas th {
+            background: var(--muted);
+            font-weight: 600;
+        }
         .word-canvas img { max-width: 100%; height: auto; margin: 8px 0; display: block; cursor: pointer; }
         .word-canvas img.selected-img { outline: 2px solid var(--accent); outline-offset: 2px; }
         .word-canvas .yt-embed {
@@ -874,6 +892,7 @@
                     <button type="button" class="tb-btn" id="tbImageBtn" title="Insert Image">🖼 Image</button>
                     <button type="button" class="tb-btn" id="tbYoutubeBtn" title="Insert YouTube Video">▶ YouTube</button>
                     <button type="button" class="tb-btn" data-cmd="insertHorizontalRule" title="Insert Divider">— HR</button>
+                    <button type="button" class="tb-btn" id="tbTableBtn" title="Insert Table">▦ Table</button>
                     <span class="tb-sep"></span>
                     <button type="button" class="tb-btn" data-cmd="undo" title="Undo">↩</button>
                     <button type="button" class="tb-btn" data-cmd="redo" title="Redo">↪</button>
@@ -1534,6 +1553,30 @@
                 if (text) {
                     document.execCommand('insertHTML', false, '<code>' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>');
                 }
+            });
+
+            document.getElementById('tbTableBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.getElementById('tbTableBtn').addEventListener('click', function () {
+                const input = prompt('Enter table size (rows x cols, e.g. 3x3):', '3x3');
+                if (!input) return;
+                const match = input.trim().match(/^(\d+)\s*[xX×,*\s]\s*(\d+)$/);
+                if (!match) {
+                    showAlert(postAlert, 'error', 'Please enter rows and columns like 3x3.');
+                    return;
+                }
+                const rows = Math.max(1, Math.min(20, parseInt(match[1], 10)));
+                const cols = Math.max(1, Math.min(12, parseInt(match[2], 10)));
+                let html = '<table><thead><tr>';
+                for (let c = 1; c <= cols; c++) html += '<th>Header ' + c + '</th>';
+                html += '</tr></thead><tbody>';
+                for (let r = 1; r < rows; r++) {
+                    html += '<tr>';
+                    for (let c = 1; c <= cols; c++) html += '<td>Cell</td>';
+                    html += '</tr>';
+                }
+                html += '</tbody></table><p><br></p>';
+                wordCanvas.focus();
+                document.execCommand('insertHTML', false, html);
             });
 
             document.getElementById('tbLinkBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
