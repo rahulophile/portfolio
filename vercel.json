@@ -25,6 +25,14 @@
     {
       "src": "^/admin$",
       "dest": "/admin.html"
+    },
+    {
+      "src": "^/privacy-policy$",
+      "dest": "/privacy-policy.html"
+    },
+    {
+      "src": "^/terms$",
+      "dest": "/terms.html"
     }
   ]
 }
