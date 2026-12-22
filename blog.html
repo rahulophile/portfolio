@@ -696,27 +696,42 @@
             #blog .page-content {
                 display: flex;
                 flex-direction: column;
-                gap: 18px;
+                gap: 8px;
                 font-size: 16.5px;
-                line-height: 1.75;
+                line-height: 1.6;
+                color: var(--color-fg);
+            }
+
+            #blog .page-content h1 {
+                font-size: 28px;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                line-height: 1.25;
+                margin: 4px 0 0 0;
                 color: var(--color-fg);
             }
 
             #blog .page-content h2 {
                 font-size: 24px;
-                font-weight: 600;
+                font-weight: 800;
                 letter-spacing: -0.02em;
                 line-height: 1.3;
-                margin: 14px 0 0 0;
+                margin: 8px 0 0 0;
                 color: var(--color-fg);
             }
 
             #blog .page-content h3 {
                 font-size: 19px;
-                font-weight: 600;
+                font-weight: 800;
                 line-height: 1.35;
-                margin: 8px 0 0 0;
+                margin: 6px 0 0 0;
                 color: var(--color-fg);
+            }
+
+            #blog .page-content h1 span,
+            #blog .page-content h2 span,
+            #blog .page-content h3 span {
+                font-weight: inherit;
             }
 
             #blog .page-content p {

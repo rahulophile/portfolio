@@ -469,9 +469,10 @@
             pointer-events: none;
         }
 
-        .word-canvas h2 { font-size: 22px; font-weight: 600; margin: 14px 0 6px; }
-        .word-canvas h3 { font-size: 18px; font-weight: 600; margin: 10px 0 4px; }
-        .word-canvas p { margin: 0 0 10px; }
+        .word-canvas h1 { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
+        .word-canvas h2 { font-size: 22px; font-weight: 700; margin: 10px 0 4px; }
+        .word-canvas h3 { font-size: 18px; font-weight: 700; margin: 8px 0 4px; }
+        .word-canvas p { margin: 0 0 8px; }
         .word-canvas ul, .word-canvas ol { padding-left: 22px; margin: 0 0 10px; }
         .word-canvas blockquote {
             border-left: 3px solid var(--accent);
@@ -841,9 +842,19 @@
                 <div id="wordToolbar" class="word-toolbar" role="toolbar" aria-label="Formatting toolbar">
                     <select id="wordHeadingSelect" title="Text style">
                         <option value="P">Normal</option>
+                        <option value="H1">Heading 1</option>
                         <option value="H2">Heading 2</option>
                         <option value="H3">Heading 3</option>
                         <option value="BLOCKQUOTE">Quote</option>
+                    </select>
+                    <select id="wordLineHeightSelect" title="Line height">
+                        <option value="">Line Height</option>
+                        <option value="1">1.0</option>
+                        <option value="1.2">1.2</option>
+                        <option value="1.4">1.4</option>
+                        <option value="1.6">1.6</option>
+                        <option value="1.8">1.8</option>
+                        <option value="2">2.0</option>
                     </select>
                     <span class="tb-sep"></span>
                     <button type="button" class="tb-btn" data-cmd="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
@@ -1471,6 +1482,48 @@
             wordHeadingSelect.addEventListener('change', function () {
                 wordCanvas.focus();
                 document.execCommand('formatBlock', false, wordHeadingSelect.value);
+            });
+
+            const wordLineHeightSelect = document.getElementById('wordLineHeightSelect');
+            wordLineHeightSelect.addEventListener('change', function () {
+                const lh = wordLineHeightSelect.value;
+                wordCanvas.focus();
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount) return;
+                const range = sel.getRangeAt(0);
+                const blockTags = new Set(['P', 'H1', 'H2', 'H3', 'DIV', 'LI', 'BLOCKQUOTE']);
+                const targets = new Set();
+
+                function closestBlock(node) {
+                    let cur = node && node.nodeType === Node.TEXT_NODE ? node.parentNode : node;
+                    while (cur && cur !== wordCanvas) {
+                        if (blockTags.has(cur.tagName)) return cur;
+                        cur = cur.parentNode;
+                    }
+                    return null;
+                }
+
+                if (range.collapsed) {
+                    let blk = closestBlock(range.startContainer);
+                    if (!blk) {
+                        document.execCommand('formatBlock', false, 'P');
+                        const after = window.getSelection();
+                        if (after && after.rangeCount) blk = closestBlock(after.getRangeAt(0).startContainer);
+                    }
+                    if (blk) targets.add(blk);
+                } else {
+                    const startBlk = closestBlock(range.startContainer);
+                    const endBlk = closestBlock(range.endContainer);
+                    if (startBlk) targets.add(startBlk);
+                    if (endBlk) targets.add(endBlk);
+                    wordCanvas.querySelectorAll('p, h1, h2, h3, div, li, blockquote').forEach(function (el) {
+                        if (range.intersectsNode(el)) targets.add(el);
+                    });
+                }
+
+                targets.forEach(function (el) {
+                    el.style.lineHeight = lh;
+                });
             });
 
             document.getElementById('tbCodeBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
