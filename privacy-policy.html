@@ -24,6 +24,11 @@
     <link href="assets/css/style-new.css" rel="stylesheet">
 
     <style>
+        html:has(#blog) {
+            height: auto !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
         #blog {
             --color-bg: #f4f1ea;
             --color-fg: #1d1b18;
@@ -37,9 +42,20 @@
             background-color: var(--color-bg);
             color: var(--color-fg);
             font-family: 'Dennis Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            overflow-x: clip;
+            min-height: 100vh;
+            position: relative !important;
+            height: auto !important;
+            overflow: visible !important;
+            width: 100% !important;
         }
+        #blog .main,
+        #blog .main-wrap,
         #blog .blog-scope {
+            position: relative !important;
+            height: auto !important;
+            width: 100% !important;
+            overflow: visible !important;
+            transform: none !important;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
