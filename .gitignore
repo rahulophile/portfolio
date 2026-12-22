@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+server/.admin-auth.json
+server/*.tmp
+.DS_Store

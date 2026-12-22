@@ -1,0 +1,14 @@
+name = "rahulophile-blog-api"
+main = "worker.js"
+compatibility_date = "2026-07-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://rahulophile.in"
+ADMIN_EMAIL = "rahultime2018@gmail.com"
+EMAIL_FROM = "Rahulophile Admin <onboarding@resend.dev>"
+
+# Set these secrets using:
+# npx wrangler secret put SUPABASE_URL
+# npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# npx wrangler secret put RESEND_API_KEY
+# npx wrangler secret put INITIAL_ADMIN_PASSWORD

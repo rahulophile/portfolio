@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<!--  This site was created by Rahulophile (Code by Rahulophile)  -->
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin Dashboard · rahulophile.in</title>
+
+    <link rel="icon" type="image/x-icon" sizes="32x32" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="preload" as="font" href="assets/fonts/NeueMontreal-Regular.otf" type="font/otf" crossorigin="anonymous">
+
+    <style>
+        @font-face {
+            font-family: 'Dennis Sans';
+            src: url('assets/fonts/NeueMontreal-Light.otf') format('opentype');
+            font-weight: 300;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Dennis Sans';
+            src: url('assets/fonts/NeueMontreal-Regular.otf') format('opentype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Dennis Sans';
+            src: url('assets/fonts/NeueMontreal-Bold.otf') format('opentype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Dennis Sans';
+            src: url('assets/fonts/NeueMontreal-Bold.otf') format('opentype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg: #f4f1ea;
+            --surface: #fbf8f1;
+            --fg: #16140f;
+            --muted: #ebe5d8;
+            --muted-fg: #776f60;
+            --border: #dcd5c4;
+            --border-strong: #c8c0ae;
+            --accent: #c34a25;
+            --accent-strong: #a23d1e;
+            --danger: #d40924;
+            --success: #009767;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            border-radius: 0 !important;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: 'Dennis Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 14px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, textarea, select { font-family: inherit; }
+
+        /* Minimal Topbar */
+        .topbar {
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .topbar-inner {
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: var(--accent);
+            color: var(--surface);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* Compact Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 30px;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.12s ease, opacity 0.12s ease;
+        }
+
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: var(--fg); color: var(--bg); }
+        .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+        .btn-accent { background: var(--accent); color: var(--surface); }
+        .btn-accent:hover:not(:disabled) { background: var(--accent-strong); }
+        .btn-outline { background: transparent; border-color: var(--border-strong); color: var(--fg); }
+        .btn-outline:hover:not(:disabled) { background: var(--muted); }
+        .btn-danger { background: transparent; border-color: rgba(212, 9, 36, 0.35); color: var(--danger); }
+        .btn-danger:hover:not(:disabled) { background: rgba(212, 9, 36, 0.08); }
+        .btn-sm { height: 26px; padding: 0 8px; font-size: 12px; }
+
+        /* Auth Section */
+        .auth-wrap {
+            max-width: 420px;
+            width: 100%;
+            margin: 48px auto;
+            padding: 0 12px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .card h1, .card h2 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--muted-fg);
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+
+        .input, .textarea, .select {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: #fffdf8;
+            padding: 6px 8px;
+            font-size: 13px;
+            color: var(--fg);
+            outline: none;
+        }
+
+        .input:focus, .textarea:focus, .select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .textarea { resize: vertical; min-height: 64px; }
+
+        .password-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-row .input { padding-right: 54px; }
+
+        .toggle-pw {
+            position: absolute;
+            right: 6px;
+            background: none;
+            border: none;
+            font-size: 12px;
+            color: var(--muted-fg);
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        .alert {
+            display: none;
+            padding: 7px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .alert.show { display: block; }
+        .alert-error { background: rgba(212, 9, 36, 0.08); border: 1px solid rgba(212, 9, 36, 0.3); color: var(--danger); }
+        .alert-success { background: rgba(0, 151, 103, 0.08); border: 1px solid rgba(0, 151, 103, 0.3); color: var(--success); }
+        .alert-warn { background: rgba(195, 74, 37, 0.1); border: 1px solid rgba(195, 74, 37, 0.35); color: var(--accent-strong); }
+
+        .auth-links {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted-fg);
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .security-note {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--muted-fg);
+        }
+
+        /* Full-Screen Dashboard Shell */
+        .dash-shell {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            width: 100%;
+            min-height: 0;
+        }
+
+        .dash-shell.active { display: flex; }
+
+        /* Full-Width Minimal Tab Switcher */
+        .tab-bar {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .tab-btn {
+            height: 36px;
+            border: none;
+            border-right: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted-fg);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .tab-btn:last-child { border-right: none; }
+        .tab-btn:hover { background: var(--muted); color: var(--fg); }
+        .tab-btn.active {
+            background: var(--fg);
+            color: var(--bg);
+        }
+
+        /* Create Post Split View (Fixed Height, Independent Scroll Panes) */
+        .create-view {
+            display: none;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .create-view.active {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 960px) {
+            .create-view.active {
+                height: calc(100vh - 83px);
+                grid-template-columns: 420px minmax(0, 1fr);
+                overflow: hidden;
+            }
+        }
+
+        .pane-left {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 12px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .pane-right {
+            display: flex;
+            flex-direction: column;
+            background: #fffdf8;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .pane-right-head {
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-fg);
+        }
+
+        .word-toolbar {
+            flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px;
+            padding: 5px 8px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .word-toolbar .tb-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--border-strong);
+            margin: 0 3px;
+        }
+
+        .word-toolbar select {
+            height: 26px;
+            border: 1px solid var(--border);
+            background: #fffdf8;
+            color: var(--fg);
+            font-size: 12px;
+            padding: 0 6px;
+            cursor: pointer;
+        }
+
+        .tb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--fg);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .tb-btn:hover {
+            background: var(--muted);
+            border-color: var(--border);
+        }
+
+        .word-canvas {
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            padding: 16px 20px;
+            outline: none;
+            font-size: 15.5px;
+            line-height: 1.7;
+            color: var(--fg);
+        }
+
+        .word-canvas * {
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+        }
+
+        .word-canvas:empty::before {
+            content: attr(data-placeholder);
+            color: var(--muted-fg);
+            pointer-events: none;
+        }
+
+        .word-canvas h2 { font-size: 22px; font-weight: 600; margin: 14px 0 6px; }
+        .word-canvas h3 { font-size: 18px; font-weight: 600; margin: 10px 0 4px; }
+        .word-canvas p { margin: 0 0 10px; }
+        .word-canvas ul, .word-canvas ol { padding-left: 22px; margin: 0 0 10px; }
+        .word-canvas blockquote {
+            border-left: 3px solid var(--accent);
+            padding: 6px 12px;
+            margin: 6px 0 10px;
+            background: var(--surface);
+            color: var(--muted-fg);
+        }
+        .word-canvas a { color: var(--accent); text-decoration: underline; }
+        .word-canvas img { max-width: 100%; height: auto; margin: 8px 0; display: block; }
+        .word-canvas .yt-embed {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            overflow: hidden;
+            margin: 10px 0;
+            background: #000;
+        }
+        .word-canvas .yt-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .repeater-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .repeater-row {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+            background: var(--bg);
+            padding: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .repeater-row-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Manage Posts View */
+        .manage-view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            width: 100%;
+            padding: 12px;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .manage-view.active { display: flex; }
+
+        .manage-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+        }
+
+        .stats-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .stat-chip {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--muted-fg);
+        }
+
+        .stat-chip strong {
+            font-size: 18px;
+            color: var(--fg);
+        }
+
+        .posts-list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 10px;
+        }
+
+        .post-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .post-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .post-item-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted-fg);
+        }
+
+        .badge.live {
+            border-color: rgba(0, 151, 103, 0.35);
+            background: rgba(0, 151, 103, 0.1);
+            color: var(--success);
+        }
+
+        .post-item-meta {
+            font-size: 12px;
+            color: var(--muted-fg);
+        }
+
+        .post-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-badge">R</span>
+                <span>rahulophile<strong>.in</strong> <span style="color: var(--muted-fg); font-size: 12px;">/ Admin</span></span>
+            </a>
+            <button id="logoutBtn" type="button" class="btn btn-primary hidden">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- AUTH SECTION -->
+    <section id="authSection" class="auth-wrap">
+        <div id="loginCard" class="card">
+            <h1>Admin Sign In</h1>
+            <p class="subtitle">Protected blog management console for rahulophile.in</p>
+
+            <div id="loginAlert" class="alert"></div>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="loginEmail">Admin Email</label>
+                    <input id="loginEmail" type="email" class="input" required autocomplete="username" placeholder="rahultime2018@gmail.com" />
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-row">
+                        <input id="loginPassword" type="password" class="input" required autocomplete="current-password" />
+                        <button type="button" class="toggle-pw" data-toggle="loginPassword">Show</button>
+                    </div>
+                </div>
+                <button id="loginSubmit" type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+
+            <div class="auth-links">
+                <button id="openForgotBtn" type="button" class="link-btn">Forgot password?</button>
+                <span id="loginLimitHint">Max 5 attempts / 15 min</span>
+            </div>
+
+            <div class="security-note">
+                Secured with scrypt hashing, HMAC-SHA256 HttpOnly cookies, CSRF tokens, and sliding-window rate limiting.
+            </div>
+        </div>
+
+        <div id="forgotCard" class="card hidden">
+            <h2>Reset Admin Password</h2>
+            <p class="subtitle">Rate-limited recovery (max 3 requests per 30 minutes).</p>
+
+            <div id="forgotAlert" class="alert"></div>
+
+            <form id="forgotForm">
+                <div class="field">
+                    <label for="forgotEmail">Admin Email</label>
+                    <input id="forgotEmail" type="email" class="input" required placeholder="rahultime2018@gmail.com" />
+                </div>
+                <button id="forgotSubmit" type="submit" class="btn btn-accent" style="width: 100%;">Send 6-Digit Reset Code</button>
+            </form>
+
+            <form id="resetForm" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+                <div class="field">
+                    <label for="resetOtp">6-Digit Reset Code (10 min expiry)</label>
+                    <input id="resetOtp" type="text" class="input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" />
+                </div>
+                <div class="field">
+                    <label for="resetNewPassword">New Password (10+ chars, upper, lower, number, symbol)</label>
+                    <div class="password-row">
+                        <input id="resetNewPassword" type="password" class="input" required autocomplete="new-password" />
+                        <button type="button" class="toggle-pw" data-toggle="resetNewPassword">Show</button>
+                    </div>
+                </div>
+                <button id="resetSubmit" type="submit" class="btn btn-primary" style="width: 100%;">Verify Code &amp; Update Password</button>
+            </form>
+
+            <div class="auth-links">
+                <button id="backToLoginBtn" type="button" class="link-btn">← Back to Sign In</button>
+                <span>Max 3 OTP tries</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD SHELL -->
+    <main id="dashSection" class="dash-shell">
+        <div class="tab-bar" role="tablist">
+            <button id="tabCreateBtn" type="button" class="tab-btn active" role="tab" aria-selected="true">Create Post</button>
+            <button id="tabManageBtn" type="button" class="tab-btn" role="tab" aria-selected="false">Manage Posts</button>
+        </div>
+
+        <!-- TAB 1: CREATE / EDIT POST (Split Fixed Layout) -->
+        <section id="createView" class="create-view active">
+            <!-- Left Scrollable Metadata Pane -->
+            <div class="pane-left">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <h2 id="formHeading" style="font-size:16px; font-weight:600;">Create New Post</h2>
+                    <button id="cancelEditBtn" type="button" class="btn btn-outline btn-sm hidden">Cancel Edit</button>
+                </div>
+
+                <div id="postAlert" class="alert"></div>
+
+                <form id="postForm">
+                    <input id="editingId" type="hidden" value="" />
+                    <div class="field">
+                        <label for="postTitle">Title *</label>
+                        <input id="postTitle" type="text" class="input" required placeholder="Building HostelGate with React Native" />
+                    </div>
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="postSlug">Slug</label>
+                            <input id="postSlug" type="text" class="input" placeholder="auto-generated" />
+                        </div>
+                        <div class="field">
+                            <label for="postCategory">Category</label>
+                            <select id="postCategory" class="select">
+                                <option value="Build logs">Build logs</option>
+                                <option value="General">General</option>
+                                <option value="Lessons">Lessons</option>
+                                <option value="News">News</option>
+                                <option value="Tools">Tools</option>
+                                <option value="Tutorials">Tutorials</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="postAuthor">Author</label>
+                            <input id="postAuthor" type="text" class="input" value="Rahul Raj" />
+                        </div>
+                        <div class="field">
+                            <label for="postReadingTime">Read Time (min)</label>
+                            <input id="postReadingTime" type="number" min="1" max="120" class="input" placeholder="Auto" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="postUrl">External URL (optional)</label>
+                        <input id="postUrl" type="url" class="input" placeholder="https://..." />
+                    </div>
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="postImage">Cover Image Path</label>
+                            <input id="postImage" type="text" class="input" placeholder="media/blog/cover.webp" />
+                        </div>
+                        <div class="field">
+                            <label for="postImageAlt">Image Alt Text</label>
+                            <input id="postImageAlt" type="text" class="input" placeholder="Cover alt text" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="uploadImageInput">Upload Cover Image (max 5MB)</label>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <input id="uploadImageInput" type="file" accept="image/png,image/jpeg,image/webp" class="input" style="padding:4px;" />
+                            <span id="uploadStatus" style="font-size:11px; color:var(--muted-fg); white-space:nowrap;"></span>
+                        </div>
+                        <img id="imagePreview" src="" alt="" style="display:none; margin-top:4px; width:100%; height:auto; border:1px solid var(--border);" />
+                    </div>
+                    <div class="field">
+                        <label for="postExcerpt">Excerpt * (Card &amp; SEO Description)</label>
+                        <textarea id="postExcerpt" class="textarea" required placeholder="Short 2-3 sentence summary..."></textarea>
+                    </div>
+                    <div class="field">
+                        <label>Key Points</label>
+                        <div id="keyPointsList" class="repeater-list"></div>
+                        <button id="addKeyPointBtn" type="button" class="btn btn-outline btn-sm" style="width:fit-content;">+ Add Key Point</button>
+                    </div>
+                    <div class="field">
+                        <label>Sources &amp; References</label>
+                        <div id="sourcesList" class="repeater-list"></div>
+                        <button id="addSourceBtn" type="button" class="btn btn-outline btn-sm" style="width:fit-content;">+ Add Source</button>
+                    </div>
+                    <div class="field">
+                        <label>FAQs (Google FAQ Schema)</label>
+                        <div id="faqsList" class="repeater-list"></div>
+                        <button id="addFaqBtn" type="button" class="btn btn-outline btn-sm" style="width:fit-content;">+ Add FAQ</button>
+                    </div>
+                    <label class="checkbox-row">
+                        <input id="postPublished" type="checkbox" checked />
+                        <span>Publish immediately on blog.html</span>
+                    </label>
+                    <button id="postSubmit" type="submit" class="btn btn-accent" style="width: 100%;">Publish Post</button>
+                </form>
+            </div>
+
+            <!-- Right Fixed Writing Pane (Only Article Content Scrolls) -->
+            <div class="pane-right">
+                <div class="pane-right-head">
+                    <span>Article Content</span>
+                    <span>MS Word Rich Editor</span>
+                </div>
+                <div id="wordToolbar" class="word-toolbar" role="toolbar" aria-label="Formatting toolbar">
+                    <select id="wordHeadingSelect" title="Text style">
+                        <option value="P">Normal</option>
+                        <option value="H2">Heading 2</option>
+                        <option value="H3">Heading 3</option>
+                        <option value="BLOCKQUOTE">Quote</option>
+                    </select>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+                    <button type="button" class="tb-btn" data-cmd="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+                    <button type="button" class="tb-btn" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                    <button type="button" class="tb-btn" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+                    <button type="button" class="tb-btn" id="tbCodeBtn" title="Inline Code">&lt;/&gt;</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+                    <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="justifyLeft" title="Align Left">Left</button>
+                    <button type="button" class="tb-btn" data-cmd="justifyCenter" title="Align Center">Center</button>
+                    <button type="button" class="tb-btn" data-cmd="justifyRight" title="Align Right">Right</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" id="tbLinkBtn" title="Insert Link">🔗 Link</button>
+                    <button type="button" class="tb-btn" id="tbImageBtn" title="Insert Image">🖼 Image</button>
+                    <button type="button" class="tb-btn" id="tbYoutubeBtn" title="Insert YouTube Video">▶ YouTube</button>
+                    <button type="button" class="tb-btn" data-cmd="insertHorizontalRule" title="Insert Divider">— HR</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="undo" title="Undo">↩</button>
+                    <button type="button" class="tb-btn" data-cmd="redo" title="Redo">↪</button>
+                    <button type="button" class="tb-btn" data-cmd="removeFormat" title="Clear Formatting">Clear</button>
+                </div>
+                <div id="wordCanvas" class="word-canvas" contenteditable="true" data-placeholder="Start writing your article here... Select text to apply Bold, Italic, Headings, Links, Images, or YouTube embeds."></div>
+                <input id="inlineImgPicker" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </div>
+        </section>
+
+        <!-- TAB 2: MANAGE POSTS -->
+        <section id="manageView" class="manage-view">
+            <div class="manage-top">
+                <div class="stats-inline">
+                    <div class="stat-chip">Total <strong id="statTotal">0</strong></div>
+                    <div class="stat-chip">Published <strong id="statPublished">0</strong></div>
+                    <div class="stat-chip">Drafts <strong id="statDrafts">0</strong></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input id="dashSearchInput" type="search" class="input" style="width:220px;" placeholder="Search posts..." />
+                    <select id="dashCatFilter" class="select" style="width:160px;">
+                        <option value="all">All Categories</option>
+                        <option value="Build logs">Build logs</option>
+                        <option value="General">General</option>
+                        <option value="Lessons">Lessons</option>
+                        <option value="News">News</option>
+                        <option value="Tools">Tools</option>
+                        <option value="Tutorials">Tutorials</option>
+                    </select>
+                </div>
+            </div>
+            <div id="postsList" class="posts-list-grid"></div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            let csrfToken = '';
+            let postsCache = [];
+            let countdownTimer = null;
+
+            const authSection = document.getElementById('authSection');
+            const dashSection = document.getElementById('dashSection');
+            const loginCard = document.getElementById('loginCard');
+            const forgotCard = document.getElementById('forgotCard');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const tabCreateBtn = document.getElementById('tabCreateBtn');
+            const tabManageBtn = document.getElementById('tabManageBtn');
+            const createView = document.getElementById('createView');
+            const manageView = document.getElementById('manageView');
+
+            const loginAlert = document.getElementById('loginAlert');
+            const forgotAlert = document.getElementById('forgotAlert');
+            const postAlert = document.getElementById('postAlert');
+
+            function switchTab(tab) {
+                const isCreate = tab === 'create';
+                tabCreateBtn.classList.toggle('active', isCreate);
+                tabManageBtn.classList.toggle('active', !isCreate);
+                tabCreateBtn.setAttribute('aria-selected', String(isCreate));
+                tabManageBtn.setAttribute('aria-selected', String(!isCreate));
+                createView.classList.toggle('active', isCreate);
+                manageView.classList.toggle('active', !isCreate);
+            }
+
+            tabCreateBtn.addEventListener('click', function () { switchTab('create'); });
+            tabManageBtn.addEventListener('click', function () { switchTab('manage'); });
+
+            function showAlert(el, type, msg) {
+                el.className = 'alert show alert-' + type;
+                el.textContent = msg;
+            }
+
+            function hideAlert(el) {
+                el.className = 'alert';
+                el.textContent = '';
+            }
+
+            function startRateLimitCountdown(el, btn, seconds, baseMsg) {
+                if (countdownTimer) clearInterval(countdownTimer);
+                let left = seconds;
+                btn.disabled = true;
+                showAlert(el, 'warn', baseMsg);
+                countdownTimer = setInterval(function () {
+                    left--;
+                    if (left <= 0) {
+                        clearInterval(countdownTimer);
+                        btn.disabled = false;
+                        hideAlert(el);
+                    } else {
+                        showAlert(el, 'warn', 'Rate limit active. Please wait ' + left + 's before trying again.');
+                    }
+                }, 1000);
+            }
+
+            document.querySelectorAll('.toggle-pw').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const input = document.getElementById(btn.getAttribute('data-toggle'));
+                    if (!input) return;
+                    const isPw = input.type === 'password';
+                    input.type = isPw ? 'text' : 'password';
+                    btn.textContent = isPw ? 'Hide' : 'Show';
+                });
+            });
+
+            document.getElementById('openForgotBtn').addEventListener('click', function () {
+                hideAlert(loginAlert);
+                hideAlert(forgotAlert);
+                loginCard.classList.add('hidden');
+                forgotCard.classList.remove('hidden');
+            });
+
+            document.getElementById('backToLoginBtn').addEventListener('click', function () {
+                hideAlert(forgotAlert);
+                forgotCard.classList.add('hidden');
+                loginCard.classList.remove('hidden');
+            });
+
+            const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            const PROD_API_BASE = 'https://rahulophile-blog-api.rahulophile.workers.dev';
+            const API_BASE = isLocal ? '' : PROD_API_BASE;
+
+            async function api(url, options = {}) {
+                const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+                if (csrfToken && options.method && options.method !== 'GET') {
+                    headers['X-CSRF-Token'] = csrfToken;
+                }
+                const res = await fetch(API_BASE + url, Object.assign({}, options, { headers, credentials: 'include' }));
+                const data = await res.json().catch(function () { return {}; });
+                return { status: res.status, ok: res.ok, data };
+            }
+
+            async function checkSession() {
+                try {
+                    const res = await api('/api/admin/session');
+                    if (res.ok && res.data.authenticated) {
+                        csrfToken = res.data.csrfToken;
+                        enterDashboard();
+                    } else {
+                        showAuth();
+                    }
+                } catch {
+                    showAlert(loginAlert, 'error', 'Admin API server is not running. Start with: node server/admin-server.js');
+                }
+            }
+
+            function showAuth() {
+                authSection.classList.remove('hidden');
+                dashSection.classList.remove('active');
+                logoutBtn.classList.add('hidden');
+            }
+
+            async function enterDashboard() {
+                authSection.classList.add('hidden');
+                dashSection.classList.add('active');
+                logoutBtn.classList.remove('hidden');
+                await loadPosts();
+            }
+
+            document.getElementById('loginForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(loginAlert);
+                const btn = document.getElementById('loginSubmit');
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+
+                btn.disabled = true;
+                const res = await api('/api/admin/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password }),
+                });
+
+                if (res.status === 429) {
+                    startRateLimitCountdown(loginAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
+                    return;
+                }
+
+                btn.disabled = false;
+                if (!res.ok) {
+                    showAlert(loginAlert, 'error', res.data.error || 'Login failed.');
+                    return;
+                }
+
+                csrfToken = res.data.csrfToken;
+                document.getElementById('loginPassword').value = '';
+                enterDashboard();
+            });
+
+            document.getElementById('forgotForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(forgotAlert);
+                const btn = document.getElementById('forgotSubmit');
+                const email = document.getElementById('forgotEmail').value.trim();
+
+                btn.disabled = true;
+                const res = await api('/api/admin/forgot-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ email }),
+                });
+
+                if (res.status === 429) {
+                    startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
+                    return;
+                }
+
+                btn.disabled = false;
+                if (!res.ok) {
+                    showAlert(forgotAlert, 'error', res.data.error || 'Failed to send reset code.');
+                    return;
+                }
+
+                showAlert(forgotAlert, 'success', res.data.message);
+                document.getElementById('resetForm').classList.remove('hidden');
+            });
+
+            document.getElementById('resetForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(forgotAlert);
+                const btn = document.getElementById('resetSubmit');
+                const email = document.getElementById('forgotEmail').value.trim();
+                const otp = document.getElementById('resetOtp').value.trim();
+                const newPassword = document.getElementById('resetNewPassword').value;
+
+                btn.disabled = true;
+                const res = await api('/api/admin/reset-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, otp, newPassword }),
+                });
+
+                if (res.status === 429) {
+                    startRateLimitCountdown(forgotAlert, btn, res.data.retryAfterSeconds || 60, res.data.error);
+                    return;
+                }
+
+                btn.disabled = false;
+                if (!res.ok) {
+                    showAlert(forgotAlert, 'error', res.data.error || 'Reset failed.');
+                    return;
+                }
+
+                document.getElementById('resetForm').reset();
+                document.getElementById('resetForm').classList.add('hidden');
+                forgotCard.classList.add('hidden');
+                loginCard.classList.remove('hidden');
+                showAlert(loginAlert, 'success', res.data.message);
+            });
+
+            logoutBtn.addEventListener('click', async function () {
+                await api('/api/admin/logout', { method: 'POST' });
+                csrfToken = '';
+                showAuth();
+            });
+
+            const postImageInput = document.getElementById('postImage');
+            const imagePreview = document.getElementById('imagePreview');
+            const uploadImageInput = document.getElementById('uploadImageInput');
+            const uploadStatus = document.getElementById('uploadStatus');
+
+            function updateImagePreview(src) {
+                if (src) {
+                    imagePreview.src = src;
+                    imagePreview.style.display = 'block';
+                } else {
+                    imagePreview.style.display = 'none';
+                    imagePreview.src = '';
+                }
+            }
+
+            postImageInput.addEventListener('input', function () {
+                updateImagePreview(postImageInput.value.trim());
+            });
+
+            uploadImageInput.addEventListener('change', function () {
+                const file = uploadImageInput.files && uploadImageInput.files[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) {
+                    showAlert(postAlert, 'error', 'Image must be 5MB or smaller.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async function () {
+                    uploadStatus.textContent = 'Uploading...';
+                    const res = await api('/api/admin/upload-image', {
+                        method: 'POST',
+                        body: JSON.stringify({ filename: file.name, dataUrl: reader.result }),
+                    });
+                    if (!res.ok) {
+                        uploadStatus.textContent = '';
+                        showAlert(postAlert, 'error', res.data.error || 'Image upload failed.');
+                        return;
+                    }
+                    uploadStatus.textContent = 'Uploaded';
+                    postImageInput.value = res.data.path;
+                    updateImagePreview(res.data.path);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            const dashSearchInput = document.getElementById('dashSearchInput');
+            const dashCatFilter = document.getElementById('dashCatFilter');
+            dashSearchInput.addEventListener('input', renderPostsList);
+            dashCatFilter.addEventListener('change', renderPostsList);
+
+            async function loadPosts() {
+                const res = await api('/api/admin/posts');
+                if (res.status === 401) {
+                    showAuth();
+                    return;
+                }
+                postsCache = (res.data && res.data.posts) || [];
+                renderPostsList();
+            }
+
+            function renderPostsList() {
+                const total = postsCache.length;
+                const published = postsCache.filter(function (p) { return p.published !== false; }).length;
+                document.getElementById('statTotal').textContent = total;
+                document.getElementById('statPublished').textContent = published;
+                document.getElementById('statDrafts').textContent = total - published;
+
+                const query = (dashSearchInput.value || '').trim().toLowerCase();
+                const catFilter = dashCatFilter.value;
+                const visible = postsCache.filter(function (p) {
+                    const catMatch = catFilter === 'all' || p.category === catFilter;
+                    const text = [p.title, p.slug, p.excerpt, p.category].join(' ').toLowerCase();
+                    return catMatch && (!query || text.includes(query));
+                });
+
+                const list = document.getElementById('postsList');
+                list.innerHTML = '';
+
+                if (visible.length === 0) {
+                    list.innerHTML = '<p style="color: var(--muted-fg); font-size: 13px;">' + (total === 0 ? 'No posts yet. Switch to Create Post to publish your first article.' : 'No matching posts.') + '</p>';
+                    return;
+                }
+
+                visible.forEach(function (post) {
+                    const item = document.createElement('div');
+                    item.className = 'post-item';
+
+                    const head = document.createElement('div');
+                    head.className = 'post-item-head';
+
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'post-item-title';
+                    titleEl.textContent = post.title;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge' + (post.published !== false ? ' live' : '');
+                    badge.textContent = post.published !== false ? 'Published' : 'Draft';
+
+                    head.appendChild(titleEl);
+                    head.appendChild(badge);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'post-item-meta';
+                    meta.textContent = [post.category, post.slug, new Date(post.publishedAt).toLocaleDateString('en-US')].join(' · ');
+
+                    const actions = document.createElement('div');
+                    actions.className = 'post-item-actions';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn btn-outline btn-sm';
+                    editBtn.textContent = 'Edit';
+                    editBtn.onclick = function () {
+                        populateEdit(post);
+                        switchTab('create');
+                    };
+
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.type = 'button';
+                    toggleBtn.className = 'btn btn-outline btn-sm';
+                    toggleBtn.textContent = post.published !== false ? 'Move to Draft' : 'Publish';
+                    toggleBtn.onclick = async function () {
+                        const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), {
+                            method: 'PUT',
+                            body: JSON.stringify({ published: post.published === false }),
+                        });
+                        if (res.ok) await loadPosts();
+                    };
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.textContent = 'Delete';
+                    delBtn.onclick = async function () {
+                        if (!confirm('Delete "' + post.title + '"?')) return;
+                        const res = await api('/api/admin/posts/' + encodeURIComponent(post.id), { method: 'DELETE' });
+                        if (res.ok) await loadPosts();
+                    };
+
+                    actions.appendChild(editBtn);
+                    actions.appendChild(toggleBtn);
+                    actions.appendChild(delBtn);
+
+                    item.appendChild(head);
+                    item.appendChild(meta);
+                    item.appendChild(actions);
+                    list.appendChild(item);
+                });
+            }
+
+            const wordCanvas = document.getElementById('wordCanvas');
+            const wordHeadingSelect = document.getElementById('wordHeadingSelect');
+            const inlineImgPicker = document.getElementById('inlineImgPicker');
+
+            wordCanvas.addEventListener('paste', function () {
+                setTimeout(function () {
+                    wordCanvas.querySelectorAll('*').forEach(function (el) {
+                        el.style.whiteSpace = '';
+                        el.style.width = '';
+                        el.style.minWidth = '';
+                    });
+                }, 0);
+            });
+
+            document.querySelectorAll('#wordToolbar [data-cmd]').forEach(function (btn) {
+                btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+                btn.addEventListener('click', function () {
+                    wordCanvas.focus();
+                    document.execCommand(btn.getAttribute('data-cmd'), false, null);
+                });
+            });
+
+            wordHeadingSelect.addEventListener('change', function () {
+                wordCanvas.focus();
+                document.execCommand('formatBlock', false, wordHeadingSelect.value);
+            });
+
+            document.getElementById('tbCodeBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.getElementById('tbCodeBtn').addEventListener('click', function () {
+                wordCanvas.focus();
+                const sel = window.getSelection();
+                const text = sel ? sel.toString() : '';
+                if (text) {
+                    document.execCommand('insertHTML', false, '<code>' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>');
+                }
+            });
+
+            document.getElementById('tbLinkBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.getElementById('tbLinkBtn').addEventListener('click', function () {
+                const url = prompt('Enter URL (https://...):');
+                if (!url || !/^https?:\/\//i.test(url.trim())) return;
+                wordCanvas.focus();
+                const sel = window.getSelection();
+                const label = (sel && sel.toString()) ? sel.toString() : url.trim();
+                document.execCommand('insertHTML', false, '<a href="' + url.trim() + '" target="_blank" rel="noopener noreferrer">' + label.replace(/</g, '&lt;') + '</a>');
+            });
+
+            document.getElementById('tbYoutubeBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.getElementById('tbYoutubeBtn').addEventListener('click', function () {
+                const url = prompt('Paste YouTube video URL (youtube.com/watch?v=... or youtu.be/...):');
+                if (!url) return;
+                const m = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(url.trim());
+                if (!m) {
+                    alert('Could not find a valid YouTube video ID in that URL.');
+                    return;
+                }
+                wordCanvas.focus();
+                document.execCommand('insertHTML', false, '<div class="yt-embed"><iframe src="https://www.youtube.com/embed/' + m[1] + '" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><br></p>');
+            });
+
+            document.getElementById('tbImageBtn').addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.getElementById('tbImageBtn').addEventListener('click', function () {
+                inlineImgPicker.click();
+            });
+
+            inlineImgPicker.addEventListener('change', function () {
+                const file = inlineImgPicker.files && inlineImgPicker.files[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) {
+                    showAlert(postAlert, 'error', 'Inline image must be 5MB or smaller.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async function () {
+                    const res = await api('/api/admin/upload-image', {
+                        method: 'POST',
+                        body: JSON.stringify({ filename: file.name, dataUrl: reader.result }),
+                    });
+                    if (!res.ok) {
+                        showAlert(postAlert, 'error', res.data.error || 'Inline image upload failed.');
+                        return;
+                    }
+                    wordCanvas.focus();
+                    document.execCommand('insertHTML', false, '<img src="' + res.data.path + '" alt="" /><p><br></p>');
+                    inlineImgPicker.value = '';
+                };
+                reader.readAsDataURL(file);
+            });
+
+            const keyPointsList = document.getElementById('keyPointsList');
+            const sourcesList = document.getElementById('sourcesList');
+            const faqsList = document.getElementById('faqsList');
+
+            function addKeyPointRow(val = '') {
+                const row = document.createElement('div');
+                row.className = 'repeater-row';
+                row.innerHTML = '<div class="repeater-row-fields"><input type="text" class="input kp-input" placeholder="Key takeaway point..." /></div><button type="button" class="btn btn-danger btn-sm">✕</button>';
+                row.querySelector('.kp-input').value = val;
+                row.querySelector('button').onclick = function () { row.remove(); };
+                keyPointsList.appendChild(row);
+            }
+
+            function addSourceRow(src = {}) {
+                const row = document.createElement('div');
+                row.className = 'repeater-row';
+                row.innerHTML =
+                    '<div class="repeater-row-fields">' +
+                        '<div class="form-row-2">' +
+                            '<input type="text" class="input src-label" placeholder="Source Title" />' +
+                            '<input type="url" class="input src-url" placeholder="https://..." />' +
+                        '</div>' +
+                        '<input type="text" class="input src-note" placeholder="Short description (optional)" />' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-danger btn-sm">✕</button>';
+                row.querySelector('.src-label').value = src.label || '';
+                row.querySelector('.src-url').value = src.url || '';
+                row.querySelector('.src-note').value = src.note || '';
+                row.querySelector('button').onclick = function () { row.remove(); };
+                sourcesList.appendChild(row);
+            }
+
+            function addFaqRow(faq = {}) {
+                const row = document.createElement('div');
+                row.className = 'repeater-row';
+                row.innerHTML =
+                    '<div class="repeater-row-fields">' +
+                        '<input type="text" class="input faq-q" placeholder="Question" />' +
+                        '<textarea class="textarea faq-a" style="min-height:48px;" placeholder="Answer..."></textarea>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-danger btn-sm">✕</button>';
+                row.querySelector('.faq-q').value = faq.question || '';
+                row.querySelector('.faq-a').value = faq.answer || '';
+                row.querySelector('button').onclick = function () { row.remove(); };
+                faqsList.appendChild(row);
+            }
+
+            document.getElementById('addKeyPointBtn').onclick = function () { addKeyPointRow(); };
+            document.getElementById('addSourceBtn').onclick = function () { addSourceRow(); };
+            document.getElementById('addFaqBtn').onclick = function () { addFaqRow(); };
+
+            function populateEdit(post) {
+                document.getElementById('editingId').value = post.id;
+                document.getElementById('postTitle').value = post.title || '';
+                document.getElementById('postSlug').value = post.slug || '';
+                document.getElementById('postCategory').value = post.category || 'General';
+                document.getElementById('postAuthor').value = post.author || 'Rahul Raj';
+                document.getElementById('postUrl').value = post.url || '';
+                document.getElementById('postImage').value = post.featuredImage || '';
+                document.getElementById('postImageAlt').value = post.featuredImageAlt || '';
+                document.getElementById('postExcerpt').value = post.excerpt || '';
+                document.getElementById('postReadingTime').value = post.readingTime || '';
+                wordCanvas.innerHTML = post.contentHtml || (post.content ? '<p>' + post.content.replace(/</g, '&lt;').replace(/\n\n+/g, '</p><p>') + '</p>' : '');
+
+                keyPointsList.innerHTML = '';
+                (post.keyPoints || []).forEach(addKeyPointRow);
+                sourcesList.innerHTML = '';
+                (post.sources || []).forEach(addSourceRow);
+                faqsList.innerHTML = '';
+                (post.faqs || []).forEach(addFaqRow);
+
+                document.getElementById('postPublished').checked = post.published !== false;
+                updateImagePreview(post.featuredImage || '');
+                document.getElementById('formHeading').textContent = 'Edit Post';
+                document.getElementById('postSubmit').textContent = 'Save Changes';
+                document.getElementById('cancelEditBtn').classList.remove('hidden');
+            }
+
+            function resetPostForm() {
+                document.getElementById('postForm').reset();
+                document.getElementById('editingId').value = '';
+                document.getElementById('postAuthor').value = 'Rahul Raj';
+                document.getElementById('postPublished').checked = true;
+                wordCanvas.innerHTML = '';
+                keyPointsList.innerHTML = '';
+                sourcesList.innerHTML = '';
+                faqsList.innerHTML = '';
+                updateImagePreview('');
+                uploadStatus.textContent = '';
+                document.getElementById('formHeading').textContent = 'Create New Post';
+                document.getElementById('postSubmit').textContent = 'Publish Post';
+                document.getElementById('cancelEditBtn').classList.add('hidden');
+            }
+
+            document.getElementById('cancelEditBtn').addEventListener('click', resetPostForm);
+
+            document.getElementById('postForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                hideAlert(postAlert);
+
+                const editingId = document.getElementById('editingId').value;
+                const keyPoints = Array.from(keyPointsList.querySelectorAll('.kp-input'))
+                    .map(function (el) { return el.value.trim(); })
+                    .filter(Boolean);
+                const sources = Array.from(sourcesList.querySelectorAll('.repeater-row'))
+                    .map(function (row) {
+                        return {
+                            label: row.querySelector('.src-label').value.trim(),
+                            url: row.querySelector('.src-url').value.trim(),
+                            note: row.querySelector('.src-note').value.trim(),
+                        };
+                    })
+                    .filter(function (s) { return s.label && s.url; });
+                const faqs = Array.from(faqsList.querySelectorAll('.repeater-row'))
+                    .map(function (row) {
+                        return {
+                            question: row.querySelector('.faq-q').value.trim(),
+                            answer: row.querySelector('.faq-a').value.trim(),
+                        };
+                    })
+                    .filter(function (f) { return f.question && f.answer; });
+
+                const contentHtml = wordCanvas.innerHTML.trim();
+                const contentText = (wordCanvas.innerText || wordCanvas.textContent || '').trim();
+                const rtVal = document.getElementById('postReadingTime').value.trim();
+                const payload = {
+                    title: document.getElementById('postTitle').value.trim(),
+                    slug: document.getElementById('postSlug').value.trim(),
+                    category: document.getElementById('postCategory').value,
+                    author: document.getElementById('postAuthor').value.trim(),
+                    url: document.getElementById('postUrl').value.trim(),
+                    featuredImage: document.getElementById('postImage').value.trim(),
+                    featuredImageAlt: document.getElementById('postImageAlt').value.trim(),
+                    readingTime: rtVal ? Number(rtVal) : undefined,
+                    excerpt: document.getElementById('postExcerpt').value.trim(),
+                    keyPoints,
+                    content: contentText,
+                    contentHtml,
+                    sources,
+                    faqs,
+                    published: document.getElementById('postPublished').checked,
+                };
+
+                const url = editingId ? ('/api/admin/posts/' + encodeURIComponent(editingId)) : '/api/admin/posts';
+                const method = editingId ? 'PUT' : 'POST';
+
+                const res = await api(url, { method, body: JSON.stringify(payload) });
+                if (!res.ok) {
+                    showAlert(postAlert, 'error', res.data.error || 'Failed to save post.');
+                    return;
+                }
+
+                showAlert(postAlert, 'success', editingId ? 'Post updated.' : 'Post created.');
+                resetPostForm();
+                await loadPosts();
+            });
+
+            checkSession();
+        })();
+    </script>
+</body>
+
+</html>

@@ -441,6 +441,27 @@ function initPageTransitions() {
     });
 
     function initSmoothScroll(container) {
+        if (container && container.getAttribute('data-barba-namespace') === 'blog') {
+            document.documentElement.classList.remove('has-scroll-smooth', 'has-scroll-init', 'has-scroll-scrolling', 'has-scroll-dragging');
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+            document.documentElement.style.backgroundColor = '#f4f1ea';
+            document.body.style.backgroundColor = '#f4f1ea';
+            document.querySelectorAll('.c-scrollbar').forEach(function(el) { el.remove(); });
+            scroll = {
+                init: function() {},
+                destroy: function() {},
+                stop: function() {},
+                start: function() {},
+                update: function() {},
+                on: function() {},
+                scrollTo: function() { window.scrollTo(0, 0); }
+            };
+            ScrollTrigger.defaults({ scroller: window });
+            return;
+        }
+        document.documentElement.style.backgroundColor = '';
+        document.body.style.backgroundColor = '';
 
         scroll = new LocomotiveScroll({
             el: container.querySelector('[data-scroll-container]'),
@@ -526,6 +547,7 @@ function initScript() {
     initLazyLoad();
     initPlayVideoInview();
     initScrolltriggerAnimations();
+    initBlogPage();
 }
 
 /**
@@ -1471,4 +1493,493 @@ function initScrolltriggerAnimations() {
 
     }); // End GSAP Matchmedia
 
+}
+
+/**
+ * Blog Page (Dynamic JSON Loader, Search, Category Filters, Full Article View & SEO Schemas)
+ */
+function initBlogPage() {
+    var postsGrid = document.getElementById('postsGrid');
+    var listView = document.getElementById('blogListView');
+    var articleView = document.getElementById('blogArticleView');
+    if (!postsGrid) return;
+
+    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    var mobileDrawer = document.getElementById('mobileDrawer');
+    if (mobileMenuBtn && mobileDrawer) {
+        var hamburgerSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>';
+        var closeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
+        mobileMenuBtn.onclick = function () {
+            var isOpen = mobileDrawer.classList.toggle('open');
+            mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+            mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            mobileMenuBtn.innerHTML = isOpen ? closeSvg : hamburgerSvg;
+        };
+    }
+
+    var emptyState = document.getElementById('emptyState');
+    var emptyTitle = document.getElementById('emptyTitle');
+    var emptyDesc = document.getElementById('emptyDesc');
+    var catButtons = document.querySelectorAll('.cat-pill');
+    var searchForm = document.getElementById('blogSearchForm');
+    var searchInput = document.getElementById('blogSearchInput');
+    var paginationInfo = document.getElementById('paginationInfo');
+
+    var allPosts = [];
+    var activeCategory = 'all';
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+        var val = String(url || '').trim();
+        if (!val) return '';
+        if (/^https?:\/\//i.test(val)) return val;
+        return '';
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('en-US');
+    }
+
+    function extractYoutubeId(line) {
+        var trimmed = String(line || '').trim();
+        var m = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&][^\s]*)?$/i.exec(trimmed);
+        return m ? m[1] : null;
+    }
+
+    function formatInline(text) {
+        var escaped = escapeHtml(text);
+        return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, url) {
+            return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+        });
+    }
+
+    function renderRichContent(raw) {
+        var lines = String(raw || '').split('\n');
+        var html = [];
+        var inList = false;
+
+        function closeList() {
+            if (inList) {
+                html.push('</ul>');
+                inList = false;
+            }
+        }
+
+        lines.forEach(function (line) {
+            var trimmed = line.trim();
+            if (!trimmed) {
+                closeList();
+                return;
+            }
+
+            var ytId = extractYoutubeId(trimmed);
+            if (ytId) {
+                closeList();
+                html.push(
+                    '<div class="yt-embed"><iframe src="https://www.youtube.com/embed/' + ytId +
+                    '" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+                );
+                return;
+            }
+
+            if (trimmed.indexOf('### ') === 0) {
+                closeList();
+                html.push('<h3>' + formatInline(trimmed.slice(4)) + '</h3>');
+                return;
+            }
+
+            if (trimmed.indexOf('## ') === 0) {
+                closeList();
+                html.push('<h2>' + formatInline(trimmed.slice(3)) + '</h2>');
+                return;
+            }
+
+            if (trimmed.indexOf('- ') === 0 || trimmed.indexOf('* ') === 0) {
+                if (!inList) {
+                    html.push('<ul>');
+                    inList = true;
+                }
+                html.push('<li>' + formatInline(trimmed.slice(2)) + '</li>');
+                return;
+            }
+
+            closeList();
+            html.push('<p>' + formatInline(trimmed) + '</p>');
+        });
+
+        closeList();
+        return html.join('');
+    }
+
+    function updateSeoForArticle(post) {
+        var baseUrl = 'https://rahulophile.in/blog.html';
+        var postUrl = baseUrl + '?post=' + encodeURIComponent(post.slug || post.id);
+        var imgUrl = post.featuredImage
+            ? (/^https?:\/\//i.test(post.featuredImage) ? post.featuredImage : ('https://rahulophile.in/' + post.featuredImage.replace(/^\/+/, '')))
+            : 'https://rahulophile.in/assets/img/DP.webp';
+
+        document.title = post.title + ' · Blog · Rahulophile';
+        var descMeta = document.querySelector('meta[name="description"]');
+        if (descMeta) descMeta.setAttribute('content', post.excerpt || post.title);
+        var canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', postUrl);
+
+        var ogMap = {
+            'og:title': post.title,
+            'og:description': post.excerpt || post.title,
+            'og:url': postUrl,
+            'og:image': imgUrl,
+            'og:type': 'article'
+        };
+        Object.keys(ogMap).forEach(function (prop) {
+            var el = document.querySelector('meta[property="' + prop + '"]');
+            if (el) el.setAttribute('content', ogMap[prop]);
+        });
+
+        var oldSchema = document.getElementById('blog-dynamic-jsonld');
+        if (oldSchema) oldSchema.remove();
+
+        var graph = [
+            {
+                '@type': 'Article',
+                'headline': post.title,
+                'mainEntityOfPage': { '@type': 'WebPage', '@id': postUrl },
+                'url': postUrl,
+                'datePublished': post.publishedAt,
+                'dateModified': post.updatedAt || post.publishedAt,
+                'description': post.excerpt || post.title,
+                'publisher': {
+                    '@type': 'Person',
+                    'name': 'Rahul Raj',
+                    'url': 'https://rahulophile.in/'
+                },
+                'image': [imgUrl],
+                'author': {
+                    '@type': 'Person',
+                    'name': post.author || 'Rahul Raj',
+                    'url': 'https://rahulophile.in/'
+                },
+                'articleSection': post.category || 'General'
+            },
+            {
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://rahulophile.in/' },
+                    { '@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': 'https://rahulophile.in/blog' },
+                    { '@type': 'ListItem', 'position': 3, 'name': post.title, 'item': postUrl }
+                ]
+            }
+        ];
+
+        if (Array.isArray(post.faqs) && post.faqs.length > 0) {
+            graph.push({
+                '@type': 'FAQPage',
+                'mainEntity': post.faqs.map(function (f) {
+                    return {
+                        '@type': 'Question',
+                        'name': f.question,
+                        'acceptedAnswer': { '@type': 'Answer', 'text': f.answer }
+                    };
+                })
+            });
+        }
+
+        var script = document.createElement('script');
+        script.id = 'blog-dynamic-jsonld';
+        script.type = 'application/ld+json';
+        script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+        document.head.appendChild(script);
+    }
+
+    function resetSeoToList() {
+        document.title = 'Blog · Rahulophile';
+        var descMeta = document.querySelector('meta[name="description"]');
+        if (descMeta) descMeta.setAttribute('content', 'Articles, build logs, and engineering notes by Rahul Raj (Rahulophile).');
+        var canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', 'https://rahulophile.in/blog');
+        var oldSchema = document.getElementById('blog-dynamic-jsonld');
+        if (oldSchema) oldSchema.remove();
+    }
+
+    function showListView(pushUrl) {
+        if (articleView) {
+            articleView.classList.remove('active');
+            articleView.innerHTML = '';
+        }
+        if (listView) listView.style.display = 'flex';
+        resetSeoToList();
+        if (pushUrl) {
+            try { window.history.pushState({}, 'Blog · Rahulophile', 'blog.html'); } catch (e) {}
+        }
+        window.scrollTo(0, 0);
+    }
+
+    function openArticle(post, pushUrl) {
+        if (!articleView || !listView) return;
+
+        listView.style.display = 'none';
+        articleView.classList.add('active');
+
+        var cat = escapeHtml(post.category || 'General');
+        var author = escapeHtml(post.author || 'Rahul Raj');
+        var dateStr = formatDate(post.publishedAt);
+        var wordCount = String(post.content || '').split(/\s+/).filter(Boolean).length;
+        var readMin = post.readingTime || Math.max(1, Math.ceil(wordCount / 200));
+
+        var coverHtml = post.featuredImage
+            ? '<figure><img src="' + escapeHtml(post.featuredImage) + '" alt="' + escapeHtml(post.featuredImageAlt || post.title) + '" class="article-cover" /></figure>'
+            : '';
+
+        var keyPointsHtml = Array.isArray(post.keyPoints) && post.keyPoints.length > 0
+            ? '<section class="key-points-box"><h2>Key points</h2><ul>' +
+              post.keyPoints.map(function (kp) { return '<li>' + formatInline(kp) + '</li>'; }).join('') +
+              '</ul></section>'
+            : '';
+
+        var bodyHtml = post.contentHtml ? post.contentHtml : renderRichContent(post.content || post.excerpt || '');
+
+        var sourcesHtml = Array.isArray(post.sources) && post.sources.length > 0
+            ? '<h2>Sources</h2>' + post.sources.map(function (s) {
+                var u = safeHref(s.url);
+                if (!u) return '';
+                return '<p><a href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.label) + '</a>' +
+                    (s.note ? ' — ' + escapeHtml(s.note) : '') + '</p>';
+            }).join('')
+            : '';
+
+        var faqsHtml = Array.isArray(post.faqs) && post.faqs.length > 0
+            ? '<section class="faq-box"><h2>FAQ</h2><dl class="faq-list">' +
+              post.faqs.map(function (f) {
+                  return '<div><dt>' + escapeHtml(f.question) + '</dt><dd>' + escapeHtml(f.answer) + '</dd></div>';
+              }).join('') +
+              '</dl></section>'
+            : '';
+
+        var related = allPosts
+            .filter(function (p) { return p.published !== false && p.id !== post.id; })
+            .sort(function (a, b) {
+                var aSame = a.category === post.category ? 1 : 0;
+                var bSame = b.category === post.category ? 1 : 0;
+                return bSame - aSame;
+            })
+            .slice(0, 3);
+
+        var relatedHtml = related.length > 0
+            ? '<section class="related-section"><h2>Related posts</h2><ul id="relatedPostsGrid" class="posts-grid">' +
+              related.map(function (rp) {
+                  var rImg = rp.featuredImage
+                      ? '<img src="' + escapeHtml(rp.featuredImage) + '" alt="' + escapeHtml(rp.featuredImageAlt || rp.title) + '" class="post-thumb" loading="lazy" />'
+                      : '';
+                  return '<li class="post-card">' +
+                      '<a href="blog.html?post=' + encodeURIComponent(rp.slug || rp.id) + '" class="related-link" data-post-id="' + escapeHtml(rp.id) + '">' + rImg + '</a>' +
+                      '<div class="post-body">' +
+                          '<span class="post-cat">' + escapeHtml(rp.category || 'General') + '</span>' +
+                          '<a href="blog.html?post=' + encodeURIComponent(rp.slug || rp.id) + '" class="post-title related-link" data-post-id="' + escapeHtml(rp.id) + '">' + escapeHtml(rp.title) + '</a>' +
+                          '<div class="post-meta"><time datetime="' + escapeHtml(rp.publishedAt) + '">' + formatDate(rp.publishedAt) + '</time></div>' +
+                      '</div>' +
+                  '</li>';
+              }).join('') +
+              '</ul></section>'
+            : '';
+
+        articleView.innerHTML =
+            '<nav aria-label="Breadcrumb" class="breadcrumb">' +
+                '<span><a href="index.html">Home</a></span><span aria-hidden="true">/</span>' +
+                '<span><a href="blog.html" id="crumbBlogLink">Blog</a></span><span aria-hidden="true">/</span>' +
+                '<span class="current">' + cat + '</span>' +
+            '</nav>' +
+            '<header class="article-header">' +
+                '<div class="article-cat-label">' + cat + '</div>' +
+                '<h1 class="article-title">' + escapeHtml(post.title) + '</h1>' +
+                '<div class="article-meta">' +
+                    '<span>' + author + '</span>' +
+                    (dateStr ? '<span>·</span><time datetime="' + escapeHtml(post.publishedAt) + '">' + dateStr + '</time>' : '') +
+                    '<span>·</span><span>' + readMin + ' min read</span>' +
+                '</div>' +
+            '</header>' +
+            coverHtml +
+            keyPointsHtml +
+            '<div class="page-content">' + bodyHtml + sourcesHtml + '</div>' +
+            faqsHtml +
+            relatedHtml;
+
+        document.getElementById('crumbBlogLink').onclick = function (e) {
+            e.preventDefault();
+            showListView(true);
+        };
+
+        articleView.querySelectorAll('.related-link').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+                var target = allPosts.find(function (p) { return p.id === el.getAttribute('data-post-id'); });
+                if (target) openArticle(target, true);
+            });
+        });
+
+        updateSeoForArticle(post);
+        if (pushUrl) {
+            try {
+                window.history.pushState({ postSlug: post.slug || post.id }, post.title, 'blog.html?post=' + encodeURIComponent(post.slug || post.id));
+            } catch (e) {}
+        }
+        window.scrollTo(0, 0);
+    }
+
+    function renderPosts() {
+        var query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        var filtered = allPosts.filter(function (post) {
+            if (post.published === false) return false;
+            var cat = (post.category || 'general').toLowerCase();
+            var catMatch = activeCategory === 'all' || cat === activeCategory;
+            var haystack = [post.title, post.excerpt, post.category, post.author].join(' ').toLowerCase();
+            var searchMatch = !query || haystack.includes(query);
+            return catMatch && searchMatch;
+        });
+
+        postsGrid.innerHTML = '';
+
+        if (allPosts.length === 0) {
+            emptyTitle.textContent = 'No posts published yet';
+            emptyDesc.innerHTML = 'Upload posts from your dashboard to <code>data/blogs.json</code> to display them here.';
+            emptyState.style.display = 'block';
+            paginationInfo.textContent = 'Page 1 of 1';
+            return;
+        }
+
+        if (filtered.length === 0) {
+            emptyTitle.textContent = 'No matching posts';
+            emptyDesc.textContent = 'Try clearing your search or selecting another category.';
+            emptyState.style.display = 'block';
+            paginationInfo.textContent = 'Page 1 of 1';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        paginationInfo.textContent = 'Showing ' + filtered.length + ' post' + (filtered.length === 1 ? '' : 's');
+
+        filtered.forEach(function (post) {
+            var li = document.createElement('li');
+            li.className = 'post-card';
+            var catLabel = escapeHtml(post.category || 'General');
+            var title = escapeHtml(post.title || 'Untitled');
+            var excerpt = escapeHtml(post.excerpt || '');
+            var author = escapeHtml(post.author || 'Rahul Raj');
+            var dateStr = formatDate(post.publishedAt);
+            var href = post.url ? escapeHtml(post.url) : ('blog.html?post=' + encodeURIComponent(post.slug || post.id || ''));
+
+            var imgHtml = post.featuredImage
+                ? '<a href="' + href + '" class="post-link-trigger"><img src="' + escapeHtml(post.featuredImage) + '" alt="' + escapeHtml(post.featuredImageAlt || post.title || '') + '" class="post-thumb" loading="lazy" /></a>'
+                : '';
+
+            li.innerHTML = imgHtml +
+                '<div class="post-body">' +
+                    '<button type="button" class="post-cat" data-cat-filter="' + catLabel.toLowerCase() + '">' + catLabel + '</button>' +
+                    '<a href="' + href + '" class="post-title post-link-trigger">' + title + '</a>' +
+                    '<p class="post-excerpt">' + excerpt + '</p>' +
+                    '<div class="post-meta">' +
+                        '<span>' + author + '</span>' +
+                        (dateStr ? '<span>·</span><time datetime="' + escapeHtml(post.publishedAt) + '">' + dateStr + '</time>' : '') +
+                    '</div>' +
+                '</div>';
+
+            li.querySelectorAll('.post-link-trigger').forEach(function (el) {
+                el.addEventListener('click', function (e) {
+                    if (!post.url) {
+                        e.preventDefault();
+                        openArticle(post, true);
+                    }
+                });
+            });
+
+            var catBtn = li.querySelector('[data-cat-filter]');
+            if (catBtn) {
+                catBtn.addEventListener('click', function () {
+                    setCategory(catBtn.getAttribute('data-cat-filter'));
+                });
+            }
+
+            postsGrid.appendChild(li);
+        });
+    }
+
+    function setCategory(cat) {
+        activeCategory = cat;
+        catButtons.forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-category') === cat);
+        });
+        renderPosts();
+    }
+
+    catButtons.forEach(function (btn) {
+        btn.onclick = function () {
+            setCategory(btn.getAttribute('data-category'));
+        };
+    });
+
+    if (searchForm) {
+        searchForm.onsubmit = function (e) {
+            e.preventDefault();
+            renderPosts();
+        };
+    }
+    if (searchInput) {
+        searchInput.oninput = renderPosts;
+    }
+
+    window.addEventListener('popstate', function () {
+        if (!document.getElementById('blogArticleView')) return;
+        var slug = new URLSearchParams(window.location.search).get('post');
+        if (slug) {
+            var found = allPosts.find(function (p) { return p.slug === slug || p.id === slug; });
+            if (found) { openArticle(found, false); return; }
+        }
+        showListView(false);
+    });
+
+    var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    var feedUrl = isLocalHost ? 'data/blogs.json' : 'https://rahulophile-blog-api.rahulophile.workers.dev/api/posts';
+
+    function loadBlogFeed(url, allowFallback) {
+        fetch(url)
+            .then(function (res) {
+                if (!res.ok) throw new Error('Feed error');
+                return res.json();
+            })
+            .then(function (data) {
+                allPosts = Array.isArray(data) ? data : [];
+                allPosts.sort(function (a, b) {
+                    return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+                });
+                renderPosts();
+
+                var requestedSlug = new URLSearchParams(window.location.search).get('post');
+                if (requestedSlug) {
+                    var match = allPosts.find(function (p) {
+                        return p.published !== false && (p.slug === requestedSlug || p.id === requestedSlug);
+                    });
+                    if (match) openArticle(match, false);
+                }
+            })
+            .catch(function () {
+                if (allowFallback) {
+                    loadBlogFeed('data/blogs.json', false);
+                    return;
+                }
+                allPosts = [];
+                renderPosts();
+            });
+    }
+
+    loadBlogFeed(feedUrl, !isLocalHost);
 }
