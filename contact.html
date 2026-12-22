@@ -372,7 +372,7 @@
             <section class="section theme-dark once-in" data-scroll-section style="padding-top: 0;">
                 <div class="container medium">
                     <div class="contact-grid">
-                        <form id="contactInquiryForm" onsubmit="return sendContactMail(event);">
+                        <form id="contactInquiryForm">
                             <div class="contact-form-row">
                                 <span class="contact-form-num">01</span>
                                 <div class="contact-form-field">
@@ -498,20 +498,6 @@
         </div>
     </main>
 
-    <script>
-        function sendContactMail(e) {
-            e.preventDefault();
-            var name = document.getElementById('cName').value.trim();
-            var email = document.getElementById('cEmail').value.trim();
-            var org = document.getElementById('cOrg').value.trim();
-            var service = document.getElementById('cService').value;
-            var msg = document.getElementById('cMessage').value.trim();
-            var subject = encodeURIComponent('Project Inquiry (' + service + ') — ' + name);
-            var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + (org ? '\nOrganization: ' + org : '') + '\nService: ' + service + '\n\nMessage:\n' + msg);
-            window.location.href = 'mailto:rahultime2018@gmail.com?subject=' + subject + '&body=' + body;
-            return false;
-        }
-    </script>
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/2.2.0/js.cookie.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>

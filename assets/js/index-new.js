@@ -1983,3 +1983,28 @@ function initBlogPage() {
 
     loadBlogFeed(feedUrl, false);
 }
+
+
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.id !== 'contactInquiryForm') return;
+    e.preventDefault();
+    var name = (document.getElementById('cName') && document.getElementById('cName').value || '').trim();
+    var email = (document.getElementById('cEmail') && document.getElementById('cEmail').value || '').trim();
+    var org = (document.getElementById('cOrg') && document.getElementById('cOrg').value || '').trim();
+    var service = document.getElementById('cService') ? document.getElementById('cService').value : '';
+    var msg = (document.getElementById('cMessage') && document.getElementById('cMessage').value || '').trim();
+    var subject = encodeURIComponent('Project Inquiry (' + service + ') — ' + name);
+    var body = encodeURIComponent(
+        'Name: ' + name +
+        '\nEmail: ' + email +
+        (org ? '\nOrganization: ' + org : '') +
+        '\nService: ' + service +
+        '\n\nMessage:\n' + msg
+    );
+    var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=rahultime2018@gmail.com&su=' + subject + '&body=' + body;
+    var win = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
+        window.location.href = gmailUrl;
+    }
+});
