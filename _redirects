@@ -3,3 +3,5 @@ http://www.rahulophile.in/*    https://rahulophile.in/:splat   301!
 https://www.rahulophile.in/*   https://rahulophile.in/:splat   301!
 http://rahulophile.me/*    https://rahulophile.in/:splat   301!
 https://rahulophile.me/*   https://rahulophile.in/:splat   301!
+/work                      /work.html                      200
+/blog                      /blog.html                      200
