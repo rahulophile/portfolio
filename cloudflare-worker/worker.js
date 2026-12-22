@@ -354,7 +354,7 @@ async function handleRequest(req, env) {
         }
 
         // Dynamic Open Graph HTML for shared post links (/blog?post=slug)
-        if (req.method === 'GET' && pathname === '/api/og-blog') {
+        if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/og-blog') {
             const slug = String(url.searchParams.get('post') || '').trim();
             const escAttr = (s) => String(s || '')
                 .replace(/&/g, '&amp;')
