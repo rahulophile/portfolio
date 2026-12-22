@@ -472,6 +472,7 @@
         .word-canvas h1 { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
         .word-canvas h2 { font-size: 22px; font-weight: 700; margin: 10px 0 4px; }
         .word-canvas h3 { font-size: 18px; font-weight: 700; margin: 8px 0 4px; }
+        .word-canvas h4 { font-size: 16px; font-weight: 700; margin: 6px 0 2px; }
         .word-canvas p { margin: 0 0 8px; }
         .word-canvas ul, .word-canvas ol { padding-left: 22px; margin: 0 0 10px; }
         .word-canvas blockquote {
@@ -484,7 +485,9 @@
         .word-canvas a { color: var(--accent); text-decoration: underline; }
         .word-canvas table {
             width: 100%;
+            display: table;
             border-collapse: collapse;
+            border: none;
             margin: 10px 0;
             font-size: 14px;
         }
@@ -495,6 +498,10 @@
             text-align: left;
             vertical-align: top;
             min-width: 60px;
+        }
+        .word-canvas th p,
+        .word-canvas td p {
+            margin: 0;
         }
         .word-canvas th {
             background: var(--muted);
@@ -1486,6 +1493,11 @@
                         el.style.whiteSpace = '';
                         el.style.width = '';
                         el.style.minWidth = '';
+                        if (el.tagName === 'TABLE') {
+                            el.removeAttribute('border');
+                            el.removeAttribute('cellpadding');
+                            el.removeAttribute('cellspacing');
+                        }
                     });
                 }, 0);
             });
