@@ -323,6 +323,24 @@ async function requireSession(req, env, admin, checkCsrf = false) {
     return session;
 }
 
+const INDEXNOW_KEY = '71be5ab6449d47128256d9007ed51d7d';
+async function pingIndexNow(urls) {
+    try {
+        const list = (Array.isArray(urls) ? urls : [urls]).filter(Boolean);
+        if (!list.length) return;
+        await fetch('https://api.indexnow.org/indexnow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({
+                host: 'rahulophile.in',
+                key: INDEXNOW_KEY,
+                keyLocation: `https://rahulophile.in/${INDEXNOW_KEY}.txt`,
+                urlList: list,
+            }),
+        });
+    } catch {}
+}
+
 export default {
     async fetch(req, env) {
         if (req.method === 'OPTIONS') {
@@ -686,7 +704,14 @@ async function handleRequest(req, env) {
 
             const res = await supa(env, 'blog_posts', { method: 'POST', body: row });
             if (!res.ok) return jsonResp(req, env, 500, { error: 'Failed to save post to Supabase.' });
-            return jsonResp(req, env, 201, { post: dbRowToPost(Array.isArray(res.data) ? res.data[0] : row) });
+            const saved = Array.isArray(res.data) ? res.data[0] : row;
+            if (saved && saved.published !== false) {
+                await pingIndexNow([
+                    'https://rahulophile.in/blog',
+                    `https://rahulophile.in/blog?post=${encodeURIComponent(saved.slug || saved.id)}`,
+                ]);
+            }
+            return jsonResp(req, env, 201, { post: dbRowToPost(saved) });
         }
 
         // PUT /api/admin/posts/:id
@@ -743,7 +768,14 @@ async function handleRequest(req, env) {
             if (!res.ok || !Array.isArray(res.data) || !res.data[0]) {
                 return jsonResp(req, env, 404, { error: 'Post not found.' });
             }
-            return jsonResp(req, env, 200, { post: dbRowToPost(res.data[0]) });
+            const updated = res.data[0];
+            if (updated.published !== false) {
+                await pingIndexNow([
+                    'https://rahulophile.in/blog',
+                    `https://rahulophile.in/blog?post=${encodeURIComponent(updated.slug || updated.id)}`,
+                ]);
+            }
+            return jsonResp(req, env, 200, { post: dbRowToPost(updated) });
         }
 
         // DELETE /api/admin/posts/:id
